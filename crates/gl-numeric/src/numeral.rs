@@ -176,19 +176,24 @@ pub(crate) fn find_numerals_min(text: &str, profile: &LocaleProfile, min_digits:
             continue;
         }
         let sign = caps.name("sign").map(|m| m.as_str());
-        let negative =
-            sign.is_some_and(|s| s != "+") || (caps.name("open").is_some() && caps.name("close").is_some());
+        // A tight range separator belongs to neither endpoint. Preserve
+        // standalone negatives and the mathematical minus sign.
+        let range =
+            matches!(sign, Some("-" | "–")) && text[..whole.start()].ends_with(|c: char| c.is_ascii_digit());
+        let negative = (!range && sign.is_some_and(|s| s != "+"))
+            || (caps.name("open").is_some() && caps.name("close").is_some());
         if negative {
             for v in values.iter_mut() {
                 *v = -*v;
             }
         }
-        let raw = &text[whole.start()..end];
+        let start = if range { caps.name("sign").unwrap().end() } else { whole.start() };
+        let raw = &text[start..end];
         let lead = raw.len() - raw.trim_start().len();
         let trail = raw.len() - raw.trim_end().len();
         found.push(Numeral {
             text: raw.trim().to_string(),
-            span: Span::new(whole.start() + lead, end - trail),
+            span: Span::new(start + lead, end - trail),
             readings: values,
             notes,
             currency_symbol: caps.name("cur").and_then(|m| m.as_str().chars().next()),
@@ -230,6 +235,20 @@ mod tests {
         let n = find_numerals("delta -$101,755", &locale("en").unwrap());
         assert_eq!(n[0].readings[0].to_string(), "-101755");
         assert_eq!(n[0].currency_symbol, Some('$'));
+    }
+
+    #[test]
+    fn range_endpoints_keep_their_own_spans() {
+        let text = "$400-$500 25–30 -42 −60";
+        let ns = find_numerals(text, &locale("en").unwrap());
+        assert_eq!(
+            ns.iter().map(|n| &text[n.span.start..n.span.end]).collect::<Vec<_>>(),
+            ["$400", "$500", "25", "30", "-42", "−60"]
+        );
+        assert_eq!(
+            ns.iter().map(|n| n.readings[0].to_string()).collect::<Vec<_>>(),
+            ["400", "500", "25", "30", "-42", "-60"]
+        );
     }
 
     #[test]
