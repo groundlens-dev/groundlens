@@ -5,8 +5,10 @@
 //! Conservative comparisons against named JSON fields.
 mod clauses;
 mod extract;
+mod flags;
 mod narrative;
 mod record;
+mod reviews;
 use crate::datetime;
 use gl_core::{
     Claim, ClaimKind, Determinism, Evidence, EvidenceResult, Result, Score, Source, Span, VerificationInput,
@@ -23,7 +25,7 @@ impl FieldVerifier {
     fn new(id: &str, kind: ClaimKind) -> Self {
         Self(VerifierInfo {
             id: id.into(),
-            version: if id == ID { "0.4.0" } else { "0.2.0" }.into(),
+            version: if id == ID { "0.5.0" } else { "0.2.0" }.into(),
             kind: VerifierKind::Exact,
             determinism: Determinism::Exact,
             applies_to: vec![kind],
@@ -116,14 +118,28 @@ pub fn prepare(
         });
         extra.extend(narrative);
         extra.extend(extract::labels(answer));
+        flags::extract(answer, &mut extra);
+        reviews::extract(answer, &mut extra);
     }
     if datetime {
         extra.extend(datetime::extract(answer));
     }
-    // Quoted user messages are data, never assertions about the world.
-    let quoted: Vec<_> =
-        extra.iter().filter(|c| c.attributes["path"] == "/user_message").map(|c| c.span).collect();
-    extra.retain(|c| c.attributes["path"] == "/user_message" || !quoted.iter().any(|q| q.overlaps(&c.span)));
+    // Keep only the outer attribution. Quoted predicates are not
+    // assertions about the business. Explicit boolean paths likewise
+    // supersede an incidental label match on their final component.
+    let protected: Vec<_> = extra
+        .iter()
+        .filter(|c| {
+            c.attributes["path"] == "/user_message"
+                || c.attributes.get("operation").is_some_and(|op| {
+                    matches!(op.as_str(), "review_quote" | "reported_opinion" | "exact_bool")
+                })
+        })
+        .map(|c| c.span)
+        .collect();
+    extra.retain(|c| {
+        !protected.iter().any(|q| q.start <= c.span.start && q.end >= c.span.end && *q != c.span)
+    });
     if structured {
         extract::coverage(answer, &mut extra);
     }

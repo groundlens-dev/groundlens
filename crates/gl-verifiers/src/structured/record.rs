@@ -106,6 +106,21 @@ pub(super) fn compare(
     if expected.is_empty() {
         return (Result::Unsupported, "ambiguous or qualified statement".into(), receipt);
     }
+    if let Some(op @ ("exact_bool" | "review_quote")) = claim.attributes.get("operation").map(String::as_str)
+    {
+        let [(id, json)] = records else {
+            return (Result::Unsupported, "select a single record in scope".into(), receipt);
+        };
+        if op == "review_quote" {
+            return super::reviews::compare(json, id, expected, receipt);
+        }
+        let Some(value) = json.pointer(path).and_then(Value::as_bool) else {
+            return (Result::Unsupported, "missing or non-boolean value".into(), receipt);
+        };
+        receipt.source_id = Some((*id).clone());
+        let result = if value.to_string() == expected { Result::Supported } else { Result::Contradicted };
+        return (result, format!("claimed {expected}, found {value} at {path} in {id}"), receipt);
+    }
     if records.len() > 1
         && (matches!(path, "/name" | "/address" | "/city" | "/state" | "/categories" | "/business_stars")
             || path.starts_with("/attributes/")

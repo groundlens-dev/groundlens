@@ -303,3 +303,56 @@ fn location_modifiers_and_amenity_lists() {
     check("They offer WiFi.", r#"{"attributes":{"WiFi":null}}"#, Review);
     check("They offer WiFi.", r#"{"attributes":{"WiFi":"no"}}"#, Fail);
 }
+
+#[test]
+fn boolean_paths_are_typed_and_scoped() {
+    let j = r#"{"billing":{"email":{"enabled":false}},"alerts":{"email":{"enabled":true}}}"#;
+    check("billing.email.enabled: false. alerts.email.enabled: true.", j, Pass);
+    check("billing.email.enabled = true.", j, Fail);
+    check("email.enabled: true.", j, Review);
+    check("billing.email.enabled: true?", j, Review);
+    check("billing.email.enabled: false.", r#"{"billing":{"email":{"enabled":"false"}}}"#, Review);
+    check("billing.email.enabled: true.", r#"{"billing":{"email":{"enabled":null}}}"#, Review);
+    let r = req("billing.email.enabled: true.", &[j, j]);
+    assert_eq!(verify(&r).unwrap().content.outcome.decision, Review);
+}
+
+#[test]
+fn atmosphere_claims_respect_scope_and_missing_flags() {
+    let j = r#"{"attributes":{"Ambience":{"casual":true,"trendy":false,"romantic":null}}}"#;
+    check("The atmosphere is casual.", j, Pass);
+    check("The ambiance is casual and trendy.", j, Fail);
+    check("The atmosphere is romantic.", j, Review);
+    check("The atmosphere is not trendy.", j, Review);
+    check("A non-trendy atmosphere.", j, Review);
+    check("A non‑trendy atmosphere.", j, Review);
+    check("Customers said it had a trendy atmosphere.", j, Review);
+    check("The atmosphere is casual. Staff are helpful.", j, Review);
+}
+
+#[test]
+fn attribution_is_not_a_business_assertion() {
+    let j = r#"{"attributes":{"RestaurantsReservations":false},"review_info":[{"review_text":"We had lunch here. They accept reservations. We paid exactly 23.50."},{"review_text":"I loved the fresh fish."}]}"#;
+    check("One reviewer said “I loved the fresh fish.”", j, Pass);
+    check("Customers said they accept reservations.", j, Review);
+    check("According to reviews, they accept reservations.", j, Review);
+    check("Customers said they accept reservations. They accept reservations.", j, Fail);
+    check("One reviewer said “They accept reservations.”", j, Review);
+    check("One reviewer wrote “We paid exactly 23.”", j, Review);
+    check("One reviewer said “We had lunch here. I loved the fresh fish.”", j, Review);
+    check("All reviewers said “I loved the fresh fish.”", j, Review);
+    check("One reviewer said “I loved the fresh fish.” The food is excellent.", j, Review);
+    let r = req(
+        "One reviewer wrote “They accept reservations.”",
+        &[
+            r#"{"attributes":{"RestaurantsReservations":false},"review_info":[{"review_text":"They accept reservations."}]}"#,
+        ],
+    );
+    let record = verify(&r).unwrap().content;
+    assert_eq!(record.outcome.decision, Pass);
+    assert!(record
+        .graph
+        .evidence
+        .iter()
+        .any(|e| e.receipt.notes.contains(&"/review_info/0/review_text".to_string())));
+}
