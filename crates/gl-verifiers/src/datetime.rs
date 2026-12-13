@@ -51,7 +51,12 @@ fn clock(s: &str) -> Option<u32> {
 }
 pub(crate) fn canonical(path: &str, s: &str) -> Option<String> {
     if !path.starts_with("/hours/") {
-        return date(s);
+        // Accept an unambiguous UTC timestamp as its calendar day. Offsets
+        // other than UTC require an explicit upstream timezone convention.
+        static UTC: LazyLock<Regex> = LazyLock::new(|| {
+            Regex::new(r"^([0-9]{4}-[0-9]{2}-[0-9]{2})T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]+)?(?:Z|\+00:?00)$").unwrap()
+        });
+        return if let Some(c) = UTC.captures(s) { date(&c[1]) } else { date(s) };
     }
     let s = s.to_ascii_lowercase().replace(" to ", "-").replace('–', "-");
     let (a, b) = s.split_once('-')?;
@@ -60,7 +65,7 @@ pub(crate) fn canonical(path: &str, s: &str) -> Option<String> {
 }
 pub(crate) fn extract(answer: &str) -> Vec<Claim> {
     static DATE: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?i)\b(due[ _]date|created(?:_at)?|updated(?:_at)?|resolved(?:_at)?|closed(?:_at)?)\s*(?:[:=]|on\b|is\b)\s*([0-9]{1,4}[-/][0-9]{1,2}[-/][0-9]{1,4})\b").unwrap()
+        Regex::new(r"(?i)\b(?:the |la )?(due[ _]date|created(?:_at)?|updated(?:_at)?|resolved(?:_at)?|closed(?:_at)?|creation date|resolution date|last updated|update date|closing date|fecha de creación|fecha de resolución|fecha de actualización|fecha de cierre|fecha de vencimiento)\s*(?:[:=]|on\b|is\b|was\b|fue\b|es\b|el\b)\s*([0-9]{1,4}[-/][0-9]{1,2}[-/][0-9]{1,4})\b").unwrap()
     });
     static HOURS: LazyLock<Regex> = LazyLock::new(|| {
         let t = r"(?:[0-9]{1,2}(?::[0-9]{2})? *(?:am|pm)|[0-9]{1,2}:[0-9]{2})";
@@ -76,7 +81,14 @@ pub(crate) fn extract(answer: &str) -> Vec<Claim> {
     let mut out = vec![];
     for c in DATE.captures_iter(answer) {
         let m = c.get(0).unwrap();
-        let mut key = c[1].to_ascii_lowercase().replace(' ', "_");
+        let mut key = match c[1].to_lowercase().as_str() {
+            "creation date" | "fecha de creación" => "created_at".into(),
+            "resolution date" | "fecha de resolución" => "resolved_at".into(),
+            "last updated" | "update date" | "fecha de actualización" => "updated_at".into(),
+            "closing date" | "fecha de cierre" => "closed_at".into(),
+            "fecha de vencimiento" => "due_date".into(),
+            s => s.replace(' ', "_"),
+        };
         if !key.ends_with("_at") && key != "due_date" {
             key.push_str("_at")
         }

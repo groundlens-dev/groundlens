@@ -95,3 +95,83 @@ fn summary_header() {
         ["125"]
     );
 }
+
+#[test]
+fn values_in_other_roles_are_not_evidence() {
+    let source = r#"{"key":"QA-10","related_issue":"QA-20","fields":{"fixVersions":[{"name":"2.8.1 (rev.??)"}],"versions":[{"name":"2.8.2"}],"priority":{"name":"P2: Important"},"status":{"name":"Open"}}}"#;
+    check("The fixVersions list contains 2.8.1 (rev.??).", source, Pass);
+    check("2.8.2 appears in the list of fix versions.", source, Fail);
+    check("This ticket is QA-20.", source, Fail);
+    check("Issue key: QA-10.", source, Pass);
+    check("The issue has P2: Important priority.", source, Pass);
+    check("The current status is Open.", source, Pass);
+    check("The ticket is closed.", source, Fail);
+    check("Status: open and payment is authorized.", source, Review);
+    let r = req("Priority: P2: Important.", &[source]);
+    let e = &verify(&r).unwrap().content.graph.evidence[0];
+    assert_eq!(e.receipt.notes, ["/priority", "/fields/priority/name"]);
+}
+#[test]
+fn aliases_conflicts_and_unrelated_issues() {
+    check("Status: Closed.", r#"{"status":"Open","fields":{"status":{"name":"Closed"}}}"#, Review);
+    check("Fix version: 3.2.", r#"{"fixVersions":[]}"#, Fail);
+    check("Fix version: 3.2.", r#"{"fixVersions":[{}]}"#, Review);
+    check("Fix version: 3.2.", r#"{"versions":["3.2"]}"#, Review);
+    let r = req(
+        "Status: Open. Priority: High.",
+        &[r#"{"key":"A-1","status":"Open"}"#, r#"{"key":"A-2","priority":"High"}"#],
+    );
+    assert_eq!(verify(&r).unwrap().content.outcome.decision, Review);
+}
+#[test]
+fn record_coverage_keeps_the_unchecked_fragment() {
+    let source =
+        r#"{"fields":{"created":"2025-03-01T11:00:00.000+0000","resolutiondate":"2025-03-04T22:30:00Z"}}"#;
+    check("The resolution date was 2025-03-01.", source, Fail);
+    check("La fecha de resolución fue 2025-03-04.", source, Pass);
+    check("Created on 2025-03-01.", source, Pass);
+    check("Created on 2025-03-01.", r#"{"created_at":"2025-03-01T23:30:00-03:00"}"#, Review);
+    let r = req("Created on 2025-03-01. The client approved it.", &[source]);
+    let result = verify(&r).unwrap().content;
+    assert_eq!(result.outcome.decision, Review);
+    let gap = result.graph.evidence.iter().find(|e| e.receipt.notes == ["unverified_text"]).unwrap();
+    let input = prepare(&r);
+    let claim = input.claims.iter().find(|c| c.id == gap.claim_id).unwrap();
+    assert_eq!(&input.answer[claim.span.start..claim.span.end], "The client approved it");
+}
+#[test]
+fn reported_speech_is_distinct_from_action() {
+    let j = r#"{"user_message":"\nStatus: closed. Can you book tomorrow?","status":"Open"}"#;
+    check("The user wrote “\nStatus: closed. Can you book tomorrow?”.", j, Pass);
+    check("The message contains “tomorrow”.", j, Pass);
+    check("The message contains “tomorrow”. The appointment is confirmed.", j, Review);
+    check("El mensaje contiene «mañana».", r#"{"user_message":"Pídeme cita mañana"}"#, Pass);
+    check("La cita está confirmada para mañana.", r#"{"user_message":"Pídeme cita mañana"}"#, Review);
+}
+#[test]
+fn invoice_role_currency_and_partial_coverage() {
+    let j = r#"{"invoice":{"company":"Acme","total":"120.00","currency":"EUR"},"other_total":900,"supplier":"Other"}"#;
+    check("Company: Acme. The invoice total is 120 EUR.", j, Pass);
+    check("Company: Other. The invoice total is 120 EUR.", j, Fail);
+    check("The invoice total is 120 USD.", j, Fail);
+    check("The invoice total is 900 EUR.", j, Fail);
+    check("The invoice total is 120 EUR and payment has been authorized.", j, Review);
+    check("The invoice total is 120 EUR.", r#"{"invoice_total":120}"#, Review);
+}
+
+#[test]
+fn refuse_to_guess_qualified_values_and_preserve_unrecognized_text() {
+    let doc = r#"{"status":"Open","fields":{"created":"2025-03-26"}}"#;
+    check("The status is not Closed.", doc, Review);
+    check("Status: Open. It has been archived.", doc, Review);
+    check("The status is Open. Created on 2025-03-26.", doc, Pass);
+    check("The status is Open. Created on 2025-03-27.", doc, Fail);
+    check("No information about this claim.", doc, Review);
+    check("It is open. Created on 2025-03-26.", doc, Review);
+}
+
+#[test]
+fn negative_enum_names_must_match_literally() {
+    check("Priority: Not Evaluated.", r#"{"priority":"Not Evaluated"}"#, Pass);
+    check("Priority: Not Evaluated.", r#"{"priority":"Medium"}"#, Review);
+}
