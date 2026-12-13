@@ -28,11 +28,23 @@ fn aliases(path: &str) -> &'static [&'static str] {
 #[derive(PartialEq)]
 enum Observed {
     Scalar(String),
+    Categories(std::collections::BTreeSet<String>),
     Versions(std::collections::BTreeSet<String>),
 }
 impl Observed {
     fn read(path: &str, value: &Value) -> Option<Self> {
         let scalar = match path {
+            "/categories" => {
+                let items = if let Some(list) = value.as_str() {
+                    list.split(',').collect::<Vec<_>>()
+                } else {
+                    value.as_array()?.iter().map(Value::as_str).collect::<Option<Vec<_>>>()?
+                };
+                let names: std::collections::BTreeSet<_> =
+                    items.iter().map(|s| s.trim().to_lowercase()).collect();
+                return (!names.is_empty() && !names.contains("")).then_some(Self::Categories(names));
+            }
+            "/state" if value.as_str()?.eq_ignore_ascii_case("california") => "ca".into(),
             "/invoice_total" => {
                 let amount = if let Some(s) = value.as_str() {
                     s.to_owned()
@@ -63,9 +75,16 @@ impl Observed {
     }
     fn supports(&self, claim: &Claim, expected: &str) -> bool {
         match self {
+            Self::Categories(names) => expected.split(',').all(|item| {
+                let item = item.trim().strip_prefix("and ").unwrap_or(item.trim());
+                names.contains(item) || item.split(" and ").all(|v| names.contains(v))
+            }),
             Self::Versions(names) => names.contains(expected),
             Self::Scalar(s) if claim.attributes.get("operation").is_some_and(|op| op == "contains") => {
                 s.contains(expected)
+            }
+            Self::Scalar(s) if claim.attributes["path"] == "/attributes/WiFi" && expected == "available" => {
+                matches!(s.as_str(), "free" | "paid")
             }
             Self::Scalar(s) => s == expected,
         }
@@ -86,6 +105,13 @@ pub(super) fn compare(
     receipt.notes.push(path.to_string());
     if expected.is_empty() {
         return (Result::Unsupported, "ambiguous or qualified statement".into(), receipt);
+    }
+    if records.len() > 1
+        && (matches!(path, "/name" | "/address" | "/city" | "/state" | "/categories" | "/business_stars")
+            || path.starts_with("/attributes/")
+            || path.starts_with("/hours/"))
+    {
+        return (Result::Unsupported, "select a single business in scope".into(), receipt);
     }
     let mut matched = None;
     if records.len() > 1 && matches!(path, "/company" | "/invoice_total" | "/currency") {
@@ -142,6 +168,9 @@ pub(super) fn compare(
     }
     let result = if same {
         Result::Supported
+    } else if path == "/categories" {
+        detail.push_str(", category not established by the supplied list");
+        Result::Unsupported
     } else if claim.attributes.get("operation").is_some_and(|op| op == "literal_only") {
         detail.push_str(", ambiguous expression");
         Result::Unsupported

@@ -1,6 +1,6 @@
 # Deterministic field checks before Jev
 
-## Field policy 1.2.0
+## Field policy 1.3.0
 
 Pass the contents of policies/groundlens_fields_v1.yaml as VerifyRequest.policy_yaml. The engine default remains unchanged. The field checks are local and require no additional crates or model calls.
 
@@ -28,6 +28,16 @@ JSON
 ```
 
 The example selects this field policy and emits one plan per answer. A FAIL with an explicit field contradiction is rejected locally. A PASS requires positive field evidence with no outstanding field claims. Everything else is escalated once with all unresolved spans. Keep the original question, sources and answer together for the judge. The example makes no network requests. Projected savings assume one baseline request per answer and count neither retries nor token usage. Validate both false approvals and false rejections before enabling automatic decisions.
+
+### Business descriptions
+
+Use one scoped JSON object for the business. The English patterns check selected descriptions against top-level name, address, city, state, categories and business_stars. Name and street variations require review when they do not match literally. For US state names, the spelling California is normalized to CA. Otherwise use two-letter codes. A verified city does not establish a downtown location.
+
+Categories can be a comma-separated string or an array of strings. Only complete entries count. Absence from the list leaves an assertion unresolved. Structured service checks read boolean attributes such as RestaurantsReservations and OutdoorSeating and individual flags under BusinessParking. WiFi availability accepts either paid or free service. Claims of free WiFi require the free value. A missing or null field cannot contradict a claim.
+
+For example, “They offer outdoor seating, WiFi and street parking” yields distinct receipts. “They do not accept reservations” can be supported by an explicit false flag. A time qualification such as “on Sundays” still needs review. Keep reviews and subjective statements separate from business facts. Quoted opinions are not independent evidence of a service.
+
+These checks require structured sources. They do not perform semantic inference over arbitrary prose. A receipt for one fact is insufficient to approve a full description.
 
 ### Limits
 

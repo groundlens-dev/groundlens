@@ -60,7 +60,7 @@ fn structured_fields() {
     check("Status: open", j, Pass);
     check("Average rating of 3.0", j, Fail);
     check("Offers free Wi-Fi", j, Fail);
-    check("Does not offer outdoor seating", j, Review);
+    check("Does not offer outdoor seating", j, Pass);
     check("Offers outdoor seating", j, Fail);
     check("Priority: high", j, Review);
     let mut r = req("Status: open", &[j, r#"{"status":"closed"}"#]);
@@ -240,4 +240,66 @@ fn keep_a_verified_field_when_an_action_follows() {
         .collect::<Vec<_>>();
     assert_eq!(fields, ["Status: Open", "and payment has been authorized"]);
     check("Status: Open and payment has been authorized.", r#"{"status":"Closed"}"#, Fail);
+}
+
+#[test]
+fn business_hours_and_reservations_have_exact_receipts() {
+    for (answer, doc, verifier, path) in [
+        (
+            "Open 7:00 AM to 10:30 PM every day.",
+            r#"{"hours":{"Monday":"7:0-10:30"}}"#,
+            "groundlens.datetime",
+            "/hours/Monday",
+        ),
+        (
+            "They accept reservations.",
+            r#"{"attributes":{"RestaurantsReservations":false}}"#,
+            "groundlens.structured",
+            "/attributes/RestaurantsReservations",
+        ),
+    ] {
+        let rec = verify(&req(answer, &[doc])).unwrap().content;
+        assert_eq!(rec.outcome.decision, Fail);
+        assert!(rec.graph.evidence.iter().any(|e| e.verifier_id == verifier
+            && e.result == groundlens::gl_core::EvidenceResult::Contradicted
+            && e.receipt.notes[0] == path));
+    }
+    check("Monday 7:00 AM to 10:30 AM", r#"{"hours":{"Monday":"7:0-10:30"}}"#, Pass);
+}
+#[test]
+fn business_description_requires_every_assertion() {
+    let j = r#"{"name":"Harbor Grill","address":"22 Main St","city":"Portland","state":"OR","categories":"Seafood, Restaurants, Bars","attributes":{"RestaurantsReservations":false,"BusinessParking":{"lot":true},"OutdoorSeating":true},"business_stars":4.5}"#;
+    let a="Harbor Grill is located at 22 Main St, Portland, OR. It is categorized under Seafood and Bars. They do not accept reservations. It has a parking lot. It has a rating of 4.5 stars.";
+    check(a, j, Pass);
+    check(&a.replace("Portland", "Salem"), j, Fail);
+    check(&a.replace("Harbor Grill", "Harbor Cafe"), j, Review);
+    check(&a.replace("22 Main St", "22 Broadway"), j, Review);
+    check(&a.replace("Seafood", "Food"), j, Review);
+    check(&format!("{a} The service is outstanding."), j, Review);
+    check("They don't accept reservations.", j, Pass);
+    check("Reservations are not accepted.", j, Pass);
+    check("Outdoor seating is not available.", j, Fail);
+    check("They may accept reservations.", j, Review);
+    check("They do not accept reservations on Sundays.", j, Review);
+    check("They accept reservations.", r#"{"attributes":{"RestaurantsReservations":null}}"#, Review);
+    check("Categories include Seafood and Bars.", r#"{"categories":["Seafood","Bars"]}"#, Pass);
+    check("It is located in Portland, OR.", j, Pass);
+    check("The restaurant is located in Goleta, California.", r#"{"city":"Goleta","state":"CA"}"#, Pass);
+    let r = req(a, &[j, j]);
+    assert_eq!(verify(&r).unwrap().content.outcome.decision, Review);
+}
+
+#[test]
+fn location_modifiers_and_amenity_lists() {
+    let source = r#"{"city":"Portland","state":"OR","address":"22 Main St, Ste B","attributes":{"WiFi":"paid","OutdoorSeating":true,"RestaurantsReservations":false,"BusinessParking":{"street":true,"garage":false}}}"#;
+    check("It is located in downtown Portland, OR.", source, Review);
+    check("Located in the heart of Portland, OR.", source, Review);
+    check("Located at 22 Main St, Ste B, in Portland, OR.", source, Pass);
+    check("They offer outdoor seating, WiFi and street parking.", source, Pass);
+    check("They offer outdoor seating, WiFi and garage parking.", source, Fail);
+    check("They offer outdoor seating, free WiFi and street parking.", source, Fail);
+    check("They offer outdoor seating and reservations.", source, Fail);
+    check("They offer outdoor seating and live music.", source, Review);
+    check("They offer WiFi.", r#"{"attributes":{"WiFi":null}}"#, Review);
+    check("They offer WiFi.", r#"{"attributes":{"WiFi":"no"}}"#, Fail);
 }
