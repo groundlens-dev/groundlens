@@ -1,6 +1,6 @@
 # Deterministic field checks before Jev
 
-## Field policy 1.3.0
+## Field policy 1.4.0
 
 Pass the contents of policies/groundlens_fields_v1.yaml as VerifyRequest.policy_yaml. The engine default remains unchanged. The field checks are local and require no additional crates or model calls.
 
@@ -38,6 +38,14 @@ Categories can be a comma-separated string or an array of strings. Only complete
 For example, “They offer outdoor seating, WiFi and street parking” yields distinct receipts. “They do not accept reservations” can be supported by an explicit false flag. A time qualification such as “on Sundays” still needs review. Keep reviews and subjective statements separate from business facts. Quoted opinions are not independent evidence of a service.
 
 These checks require structured sources. They do not perform semantic inference over arbitrary prose. A receipt for one fact is insufficient to approve a full description.
+
+### Nested booleans, attribution and coverage
+
+An explicit assertion such as `account.options.enabled: true` reads only `/account/options/enabled` in a single scoped record. Dotted names use identifier-like object keys and preserve case. A null, missing key or string such as "true" needs review. Natural language requires a schema mapping. For example, “The atmosphere is casual and trendy” checks both corresponding flags under `/attributes/Ambience`. These describe the source's classification, not a universal judgment about the business. Negation and reported opinions are outside this positive pattern.
+
+For a singular attribution such as “One reviewer wrote …”, the engine checks the quoted words against a single `review_info[i].review_text` and records its pointer. A match requires the entire normalized review or an exact sentence excerpt of at least four words delimited by terminal punctuation and whitespace. The sentence boundary rule is heuristic. The result supports the attribution only. The handler never combines different reviews to construct a quote. Unmatched quotes, plural claims and recognized paraphrases remain unresolved. It does not infer general agreement from a single match.
+
+The offline field_route example reports coverage over distinct field and gap spans in the normalized answer. A span counts as supported only if all structured and datetime checks sharing its exact offsets are supported. The ratio is null without spans. This is diagnostic information, not a probability or a measure of semantic completeness. A single unresolved span still blocks local acceptance. The independent policy decision must also be PASS. The example makes at most one escalation plan per answer.
 
 ### Limits
 
