@@ -7,6 +7,8 @@
 //!
 //! | id                    | checks |
 //! |-----------------------|--------|
+//! | `groundlens.datetime` | named dates and opening intervals in JSON records |
+//! | `groundlens.structured` | explicit fields in JSON records |
 //! | `groundlens.numeric`  | every figure is in a source, or follows from figures that are |
 //! | `groundlens.scope`    | every figure comes from a passage about the request's entity |
 //! | `groundlens.intent`   | the figure is the kind and unit the question asked for |
@@ -18,11 +20,13 @@
 //! Every verifier implements the same [`gl_core::Verifier`] trait. None of
 //! them decides anything; the policy does.
 
+pub mod datetime;
 pub mod extract;
 pub mod intent;
 pub mod numeric;
 pub mod rules;
 pub mod scope;
+pub mod structured;
 
 pub use extract::{extract_claims, extract_claims_with};
 pub use intent::IntentVerifier;

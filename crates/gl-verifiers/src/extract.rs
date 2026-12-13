@@ -26,7 +26,17 @@ pub fn extract_claims_with(answer: &str, locale_name: &str, units: bool) -> Vec<
     } else {
         gl_numeric::find_bare_numerals(answer, &profile)
     };
+    // Formatting instructions echoed by summary generators are not source facts.
+    static HEADER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"(?i)^\s*(?:here(?:'s| is) (?:a |the )?)?(?:summary (?:within|in|under) [0-9]+ words|[0-9]+[- ]word summary(?: of the article)?)\s*:").unwrap()
+    });
+    let prefix = HEADER.find(answer).map_or(0, |m| m.end());
     for q in quantities {
+        if q.span.start < prefix
+            || answer[..q.span.start].ends_with("COVID") && answer[q.span.start..q.span.end] == *"-19"
+        {
+            continue;
+        }
         if formula_constant(answer, &q) || day_of_a_date(answer, &q) {
             continue;
         }

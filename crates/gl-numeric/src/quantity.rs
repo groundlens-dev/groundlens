@@ -258,7 +258,8 @@ fn take_scale(text: &str, pos: usize, profile: &LocaleProfile) -> Option<(u32, u
         let is_word =
             scale.word.chars().count() >= 3 && scale.word.chars().all(|c| c.is_alphabetic() || c == ' ');
         let matches = if is_word {
-            rest.to_lowercase().starts_with(&scale.word.to_lowercase())
+            rest.get(..scale.word.len())
+                .is_some_and(|prefix| prefix.to_lowercase() == scale.word.to_lowercase())
         } else {
             rest.starts_with(scale.word)
         };

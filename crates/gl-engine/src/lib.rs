@@ -162,7 +162,8 @@ pub fn verify_timed(req: &VerifyRequest) -> Result<(EvidenceRecord, Timings)> {
             provenance: s.provenance.clone(),
         })
         .collect();
-    let claims = extract_claims_with(&answer, &req.locale, req.numeric.units);
+    let mut claims = extract_claims_with(&answer, &req.locale, req.numeric.units);
+    let fields = field_channels(&policy, &answer, &sources, &mut claims);
     let mut metadata = indexmap::IndexMap::new();
     for (k, v) in &req.metadata {
         metadata.insert(k.clone(), v.clone());
@@ -173,6 +174,9 @@ pub fn verify_timed(req: &VerifyRequest) -> Result<(EvidenceRecord, Timings)> {
         VerificationInput { question, answer, sources, claims, locale: req.locale.clone(), metadata, scope };
 
     let mut verifiers: Vec<Box<dyn Verifier>> = vec![Box::new(NumericVerifier::new(req.numeric.clone()))];
+    for verifier in fields {
+        verifiers.push(Box::new(verifier));
+    }
     // The scope channel runs only when the request states a scope, so a
     // request without one produces exactly the record it produced before.
     if !input.scope.is_empty() {
@@ -305,16 +309,37 @@ pub fn verify_unsigned_timed(req: &VerifyRequest) -> Result<(UnsignedRecord, Tim
     Ok((unsigned, timings))
 }
 
+// A policy must handle both outcomes before field claims replace numeric claims.
+fn field_channels(
+    policy: &Policy,
+    answer: &str,
+    sources: &[Source],
+    claims: &mut Vec<gl_core::Claim>,
+) -> Vec<gl_verifiers::structured::FieldVerifier> {
+    let enabled = |id: &str| {
+        policy.decision.any_contradiction_from.iter().any(|v| v == id)
+            && policy.decision.unsupported_from.iter().any(|v| v == id)
+    };
+    gl_verifiers::structured::prepare(
+        answer,
+        sources,
+        claims,
+        enabled(gl_verifiers::structured::ID),
+        enabled(gl_verifiers::datetime::ID),
+    )
+}
+
 /// The verification input the engine would build for a request, without
 /// running anything. The judge prompt is rendered from it.
 pub fn prepare(req: &VerifyRequest) -> VerificationInput {
     // The locale a policy fixes changes how claims are read, so honour it
     // here too; an invalid policy is reported by `verify`, not here.
-    let applied = request_policy(req).and_then(|p| apply_policy(req, &p)).ok();
+    let policy = request_policy(req).ok();
+    let applied = policy.as_ref().and_then(|p| apply_policy(req, p).ok());
     let req = applied.as_ref().unwrap_or(req);
     let answer = gl_text::normalise(&req.answer);
     let claims = extract_claims_with(&answer, &req.locale, req.numeric.units);
-    VerificationInput {
+    let mut input = VerificationInput {
         question: req.question.as_deref().map(gl_text::normalise),
         answer,
         sources: req
@@ -331,7 +356,11 @@ pub fn prepare(req: &VerifyRequest) -> VerificationInput {
         locale: req.locale.clone(),
         metadata: Default::default(),
         scope: req.scope.iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
+    };
+    if let Some(policy) = policy {
+        field_channels(&policy, &input.answer, &input.sources, &mut input.claims);
     }
+    input
 }
 
 /// The exact prompt a judge is sent for this request: the policy, the scope,
@@ -372,6 +401,8 @@ pub fn known_verifiers() -> Vec<gl_core::VerifierInfo> {
         NumericVerifier::default().info().clone(),
         ScopeVerifier::default().info().clone(),
         IntentVerifier::default().info().clone(),
+        gl_verifiers::structured::FieldVerifier::structured().info().clone(),
+        gl_verifiers::structured::FieldVerifier::datetime().info().clone(),
     ]
 }
 
