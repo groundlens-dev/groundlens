@@ -61,7 +61,9 @@ pub(super) fn labels(answer: &str) -> Vec<Claim> {
         }
         out.push(claim);
     }
-    for c in LABEL.captures_iter(answer) {
+    let bounded = super::clauses::labels(answer);
+    let context = super::clauses::guard_text(answer);
+    for c in LABEL.captures_iter(&bounded) {
         let m = c.get(0).unwrap();
         let (key, value) = if let Some(v) = c.name("issue") {
             ("key", v.as_str().to_ascii_uppercase())
@@ -76,7 +78,7 @@ pub(super) fn labels(answer: &str) -> Vec<Claim> {
             };
             (key, c["value"].to_lowercase())
         };
-        out.push(named(answer, m, key, value));
+        out.push(named(&context, m, key, value));
     }
     for c in VERSION.captures_iter(answer) {
         let v = c.name("v").or_else(|| c.name("pre")).unwrap();
@@ -90,7 +92,13 @@ fn named(answer: &str, m: regex::Match<'_>, key: &str, mut value: String) -> Cla
         Regex::new(r"(?i)\b(and|but|or|if|unless|because|with|except|also|y|pero|aunque|not|never|possibly|probably|maybe|may|might|no|nunca|quizás)\b").unwrap()
     });
     let tail = &answer[m.end()..];
+    static CONDITIONAL: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)\b(or|either|unless|si|o|excepto|perhaps|possibly|probably|maybe|another|other|otro|otra)\b").unwrap()
+    });
+    let split = ['.', '!', '?', ';', '\n'];
     if qualified(answer, m)
+        || CONDITIONAL.is_match(answer[..m.start()].rsplit(split).next().unwrap_or(""))
+        || CONDITIONAL.is_match(tail.split(split).next().unwrap_or(""))
         || tail.starts_with(['/', ':', '+'])
         || tail.strip_prefix('.').is_some_and(|s| s.starts_with(char::is_alphanumeric))
     {
@@ -151,17 +159,24 @@ fn gap(answer: &str, start: usize, end: usize, before_field: bool, gaps: &mut Ve
     {
         return;
     }
-    let offset = start + raw.find(trimmed).unwrap();
-    gaps.push(Claim {
-        id: String::new(),
-        kind: ClaimKind::Statement,
-        text: trimmed.into(),
-        span: Span::new(offset, offset + trimmed.len()),
-        attributes: [
-            ("channel".into(), ID.into()),
-            ("path".into(), String::new()),
-            ("expected".into(), String::new()),
-        ]
-        .into(),
-    });
+    let base = start + raw.find(trimmed).unwrap();
+    for (delta, part) in super::clauses::residual(trimmed) {
+        let trimmed = part.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let offset = base + delta + part.len() - part.trim_start().len();
+        gaps.push(Claim {
+            id: String::new(),
+            kind: ClaimKind::Statement,
+            text: trimmed.into(),
+            span: Span::new(offset, offset + trimmed.len()),
+            attributes: [
+                ("channel".into(), ID.into()),
+                ("path".into(), String::new()),
+                ("expected".into(), String::new()),
+            ]
+            .into(),
+        });
+    }
 }

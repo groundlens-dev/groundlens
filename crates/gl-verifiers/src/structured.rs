@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Conservative comparisons against named JSON fields.
+mod clauses;
 mod extract;
+mod narrative;
 mod record;
 use crate::datetime;
 use gl_core::{
@@ -21,7 +23,7 @@ impl FieldVerifier {
     fn new(id: &str, kind: ClaimKind) -> Self {
         Self(VerifierInfo {
             id: id.into(),
-            version: "0.2.0".into(),
+            version: if id == ID { "0.4.0" } else { "0.2.0" }.into(),
             kind: VerifierKind::Exact,
             determinism: Determinism::Exact,
             applies_to: vec![kind],
@@ -104,6 +106,15 @@ pub fn prepare(
     let mut extra = if structured { extract(answer) } else { vec![] };
     let mut verifiers = vec![];
     if structured {
+        let mut narrative = vec![];
+        narrative::extract(answer, &mut narrative);
+        // Prefer a complete predicate, including its polarity, over an inner match.
+        extra.retain(|c| {
+            !narrative
+                .iter()
+                .any(|n| n.attributes["path"] == c.attributes["path"] && n.span.overlaps(&c.span))
+        });
+        extra.extend(narrative);
         extra.extend(extract::labels(answer));
     }
     if datetime {
@@ -144,9 +155,8 @@ fn canonical(path: &str, v: &Value) -> Option<String> {
         "/attributes/WiFi" => {
             Some(v.as_str()?.to_lowercase()).filter(|s| matches!(s.as_str(), "free" | "paid" | "no"))
         }
-        "/status" | "/priority" | "/payment_status" | "/company" => {
-            Some(v.as_str()?.trim().to_lowercase()).filter(|s| !s.is_empty())
-        }
+        "/name" | "/address" | "/city" | "/state" | "/status" | "/priority" | "/payment_status"
+        | "/company" => Some(v.as_str()?.trim().to_lowercase()).filter(|s| !s.is_empty()),
         p if p.starts_with("/attributes/") => v.as_bool().map(|b| b.to_string()),
         _ => datetime::canonical(path, v.as_str()?),
     }
