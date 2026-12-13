@@ -95,7 +95,9 @@ pub struct RecordSigner {
 
 impl RecordSigner {
     pub fn generate() -> Self {
-        RecordSigner { key: SigningKey::generate(&mut rand_core::OsRng) }
+        let mut seed = [0u8; 32];
+        rand_core::RngCore::fill_bytes(&mut rand_core::OsRng, &mut seed);
+        Self::from_bytes(&seed)
     }
 
     pub fn from_bytes(bytes: &[u8; 32]) -> Self {
