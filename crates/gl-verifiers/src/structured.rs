@@ -3,10 +3,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Conservative comparisons against named JSON fields.
+mod extract;
+mod record;
 use crate::datetime;
 use gl_core::{
-    Claim, ClaimKind, Determinism, Evidence, EvidenceResult, Receipt, Result, Score, Source, Span,
-    VerificationInput, Verifier, VerifierInfo, VerifierKind,
+    Claim, ClaimKind, Determinism, Evidence, EvidenceResult, Result, Score, Source, Span, VerificationInput,
+    Verifier, VerifierInfo, VerifierKind,
 };
 use regex::Regex;
 use serde_json::Value;
@@ -19,7 +21,7 @@ impl FieldVerifier {
     fn new(id: &str, kind: ClaimKind) -> Self {
         Self(VerifierInfo {
             id: id.into(),
-            version: "0.1.0".into(),
+            version: "0.2.0".into(),
             kind: VerifierKind::Exact,
             determinism: Determinism::Exact,
             applies_to: vec![kind],
@@ -52,7 +54,7 @@ pub(crate) fn field(m: regex::Match<'_>, path: &str, value: String, channel: &st
 
 pub(crate) fn qualified(answer: &str, m: regex::Match<'_>) -> bool {
     static GUARD: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?i)\b(no|not|never|without|unable|lack\w*|\w+n.t|whether|if|may|might|unknown|unclear|except|unless|closed|unavailable)\b").unwrap()
+        Regex::new(r"(?i)\b(no|not|never|without|sin|nunca|quizás|unable|lack\w*|\w+n.t|whether|if|may|might|unknown|unclear|except|unless|closed|unavailable)\b").unwrap()
     });
     let split = ['.', '!', '?', ';', '\n'];
     let left = answer[..m.start()].rsplit(split).next().unwrap_or("");
@@ -63,15 +65,13 @@ pub(crate) fn qualified(answer: &str, m: regex::Match<'_>) -> bool {
 fn extract(answer: &str) -> Vec<Claim> {
     static PAT: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(
-        r"(?i)\b(?:(?:average|overall|business|yelp|customer) (?:star )?rating (?:of |is )?(?<rating>[0-9](?:\.[0-9]+)?)|(?<key>status|priority|payment_status)\s*[:=]\s*(?<value>[\w-]+(?: [\w-]+)*)|(?:offers?|provides?|has|have|features?|accepts?|takes?|allows?|with) (?<attr>outdoor seating|reservations|take[- ]?out)|free wi-?fi)\b").unwrap()
+        r"(?i)\b(?:(?:average|overall|business|yelp|customer) (?:star )?rating (?:of |is )?(?<rating>[0-9](?:\.[0-9]+)?)|(?:offers?|provides?|has|have|features?|accepts?|takes?|can place|can make|allows?|with) (?<attr>outdoor seating|reservations|take[- ]?out)|free wi-?fi)\b").unwrap()
     });
     PAT.captures_iter(answer)
         .map(|c| {
             let m = c.get(0).unwrap();
             let (path, mut expected) = if let Some(v) = c.name("rating") {
                 ("/business_stars".to_string(), v.as_str().parse::<f64>().unwrap().to_string())
-            } else if let Some(k) = c.name("key") {
-                (format!("/{}", k.as_str().to_lowercase()), c["value"].to_lowercase())
             } else if let Some(a) = c.name("attr") {
                 let name = match a.as_str().to_ascii_lowercase().as_str() {
                     "outdoor seating" => "OutdoorSeating",
@@ -103,20 +103,32 @@ pub fn prepare(
     }
     let mut extra = if structured { extract(answer) } else { vec![] };
     let mut verifiers = vec![];
-    if !extra.is_empty() {
+    if structured {
+        extra.extend(extract::labels(answer));
+    }
+    if datetime {
+        extra.extend(datetime::extract(answer));
+    }
+    // Quoted user messages are data, never assertions about the world.
+    let quoted: Vec<_> =
+        extra.iter().filter(|c| c.attributes["path"] == "/user_message").map(|c| c.span).collect();
+    extra.retain(|c| c.attributes["path"] == "/user_message" || !quoted.iter().any(|q| q.overlaps(&c.span)));
+    if structured {
+        extract::coverage(answer, &mut extra);
+    }
+
+    if extra.iter().any(|c| c.attributes["channel"] == ID) {
         verifiers.push(FieldVerifier::structured())
     }
-    let times = if datetime { datetime::extract(answer) } else { vec![] };
-    if !times.is_empty() {
+    if extra.iter().any(|c| c.attributes["channel"] == datetime::ID) {
         verifiers.push(FieldVerifier::datetime());
-        extra.extend(times)
     }
     if extra.is_empty() {
         return verifiers;
     }
     claims.retain(|c| {
         !matches!(c.kind, ClaimKind::Numeric | ClaimKind::Word)
-            || !extra.iter().any(|f| f.span.overlaps(&c.span))
+            || !extra.iter().any(|f| !f.attributes["path"].is_empty() && f.span.overlaps(&c.span))
     });
     claims.extend(extra);
     claims.sort_by_key(|c| c.span);
@@ -132,7 +144,7 @@ fn canonical(path: &str, v: &Value) -> Option<String> {
         "/attributes/WiFi" => {
             Some(v.as_str()?.to_lowercase()).filter(|s| matches!(s.as_str(), "free" | "paid" | "no"))
         }
-        "/status" | "/priority" | "/payment_status" => {
+        "/status" | "/priority" | "/payment_status" | "/company" => {
             Some(v.as_str()?.trim().to_lowercase()).filter(|s| !s.is_empty())
         }
         p if p.starts_with("/attributes/") => v.as_bool().map(|b| b.to_string()),
@@ -157,33 +169,7 @@ impl Verifier for FieldVerifier {
             else {
                 continue;
             };
-            let values: Vec<_> = records
-                .iter()
-                .filter_map(|(id, json)| json.pointer(path).map(|v| (*id, v, canonical(path, v))))
-                .collect();
-            let mut receipt =
-                Receipt { source_id: None, source_span: None, source_text: None, notes: vec![path.clone()] };
-            let (result, why) = match values.first() {
-                _ if expected.is_empty() => {
-                    (EvidenceResult::Unsupported, "ambiguous or qualified statement".to_string())
-                }
-                None => (EvidenceResult::Unsupported, "missing field in scoped records".into()),
-                Some((_, _, None)) => {
-                    (EvidenceResult::Unsupported, "invalid or ambiguous source value".into())
-                }
-                Some((_, _, v)) if values.iter().any(|x| &x.2 != v) => {
-                    (EvidenceResult::Unsupported, "conflicting or ambiguous records".into())
-                }
-                Some((id, v, Some(actual))) => {
-                    receipt.source_id = Some((*id).clone());
-                    let result = if expected == actual {
-                        EvidenceResult::Supported
-                    } else {
-                        EvidenceResult::Contradicted
-                    };
-                    (result, format!("claimed {expected}, found {v} in {id}"))
-                }
-            };
+            let (result, why, receipt) = record::compare(&records, c, path, expected);
             out.push(Evidence {
                 verifier_id: self.0.id.clone(),
                 verifier_version: self.0.version.clone(),
@@ -192,7 +178,11 @@ impl Verifier for FieldVerifier {
                 confidence: Score(1.0),
                 result,
                 determinism: Determinism::Exact,
-                rationale: format!("{} [{path}] {why}", c.text),
+                rationale: if path.is_empty() {
+                    format!("{} [unverified] {why}", c.text)
+                } else {
+                    format!("{} [{path}] {why}", c.text)
+                },
                 receipt,
                 model_hash: None,
                 calibration_id: None,

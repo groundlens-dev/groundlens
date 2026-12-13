@@ -1,18 +1,30 @@
 # Deterministic field checks before Jev
 
-Experimental branch based on f119aa5. Both checks live in groundlens-verifiers. No new packages, credentials or model calls are required.
+## Field policy 1.1.0
 
-## Contract
+Pass the contents of policies/groundlens_fields_v1.yaml as VerifyRequest.policy_yaml. The engine default remains unchanged. The field checks are local and require no additional crates or model calls.
 
-Use policies/groundlens_fields_v1.yaml as VerifyRequest.policy_yaml (file contents). A channel runs when both any_contradiction_from and unsupported_from explicitly name it and at least one source looks like a JSON object. The original shipped policies remain unchanged. Supply one well-formed JSON object per source, with unique keys, for a single entity. For multiple entities set the request scope and matching source provenance. Identity is supplied by the caller. The checks do not infer which company a sentence is about.
+Both decision lists (any_contradiction_from and unsupported_from) must explicitly name the channel. The check runs when a source looks like a JSON object. Provide one well-formed record per source with unique keys. Use scope and matching provenance to select a single entity. Multiple unrelated tickets or invoices should be verified separately. Plain text does not activate field coverage. A default PASS must never be treated as a field-coverage receipt.
 
-- groundlens.datetime accepts named ISO calendar dates for created_at, updated_at, resolved_at, closed_at and due_date. Map timestamps to dates upstream with a declared time zone. Invalid or ambiguous recognized dates go to REVIEW. Weekly hours use English weekday names and one opening interval per day, including overnight ranges. Equal endpoints are ambiguous. A missing day cannot prove a daily schedule.
-- groundlens.structured checks explicit status, priority and payment_status assignments, business_stars and selected English statements about WiFi, OutdoorSeating, RestaurantsReservations and RestaurantsTakeOut in attributes.
-- Each recognized field has an answer byte span, a JSON pointer and a rationale. A unique source value yields a source ID. Conflicting values, missing fields and unsupported formats within recognized patterns require review. Unrecognized phrases can still pass. Free text, negation, multiple daily shifts and timezone arithmetic need further work.
+- **Binding.** The checker follows named paths. It checks ticket keys, status, priority, payment status, membership in fixVersions, company, invoice total and currency, user quotations, ratings and selected business attributes. It accepts known Jira fields below /fields, including status and priority names and version objects. A related issue is distinct from the ticket key. An empty version list can refute a membership claim. A missing list cannot.
+- **Dates and hours.** Named ISO calendar days and UTC timestamps are supported for source dates. Convert non-UTC timestamps upstream using an explicit time-zone rule. Weekly opening hours use English weekday names and one interval per day. Equal endpoints are ambiguous. A missing day cannot prove a daily schedule.
+- **Coverage.** A supported field covers its matched answer span. Text outside those spans becomes unsupported evidence with the note unverified_text, except for punctuation and limited grammatical glue. Look up the evidence claim_id in the prepared claims for normalized byte offsets. Missing or conflicting fields and gaps request REVIEW. An explicit contradiction still takes precedence under this policy.
+- **Normalization.** Labels, selected English and Spanish expressions, nested objects and version arrays are supported. Recognized literal quotes and message substrings check user_message without interpreting their contents as assertions. A quotation can verify what a customer said. It cannot verify that a task was completed. For invoices provide integer amounts or exact decimal strings and a currency code.
 
-Example source: `{"created_at":"2024-02-29","resolved_at":"2024-03-01","status":"Closed"}`. For “Resolved on 2024-02-29” the contradiction points to /resolved_at. A match in /created_at cannot clear it.
+For example, given `{"invoice":{"company":"Acme","total":"120.00","currency":"EUR"}}`, “The invoice total is 120 EUR” is supported. Adding “and payment has been authorized” leaves that clause uncovered. Replacing the currency with USD contradicts /invoice/currency. Each receipt names the logical field and, when different, its actual source pointer.
 
-## RAGTruth replay
+### Limits
+
+This is bounded pattern matching. An unsupported phrasing, a qualified assertion or a long narrative can create extra reviews. A review is not a detected factual error. Standard numeric evidence can still affect verdicts for numbers outside recognized fields. The policy assumes trusted schemas and unambiguous entity scope. Do not infer semantic completeness from the absence of gaps.
+
+### Evaluation protocol
+
+The measure example accepts one VerifyRequest JSON per line and emits a decision, engine microseconds and evidence. Use a release build, discard warm-up calls and report results separately per source format. Separate held-out issue IDs from development probes. Count projected avoided calls separately for explicit contradictions and fully covered answers. Check wrong-field distractors and the extra review burden before changing routing.
+
+## Historical RAGTruth replay with field policy 1.0.0
+
+These figures predate the coverage check.
+
 
 The archive contains 2,700 answers for 450 sources, including 900 structured descriptions. The original build reproduced every stored input hash and decision. The Jev subset contains 450 answers, one per source. Rules were developed with access to this corpus. These are exploratory measurements. No independent holdout was used.
 
@@ -44,5 +56,3 @@ cargo test --locked --workspace
 cargo build --locked -p groundlens --example replay_fields
 python3 scripts/replay_fields.py /path/to/data fields-results.csv
 ```
-
-For the next evaluation, split Jira by project and issue before writing templates. Compare the correct date with a different event date from the same issue, then remove the field and introduce a conflicting record. Retain the issue ID, event role, original timestamp and timezone rule. Use MASSIVE English and Spanish to test time expressions with independently grounded records. Use Banking77 and CLINC150 as intent-only controls. An intent label alone cannot establish that an event occurred.
