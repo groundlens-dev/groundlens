@@ -175,3 +175,69 @@ fn negative_enum_names_must_match_literally() {
     check("Priority: Not Evaluated.", r#"{"priority":"Not Evaluated"}"#, Pass);
     check("Priority: Not Evaluated.", r#"{"priority":"Medium"}"#, Review);
 }
+
+#[test]
+fn coordinated_fields_keep_separate_receipts_and_context() {
+    let j = r#"{"status":"Closed","priority":"High","company":"Research and Development"}"#;
+    check("Status: Closed and priority: High.", j, Pass);
+    check("Priority: High and status: Closed.", j, Pass);
+    check("Estado: Closed y prioridad: High.", j, Pass);
+    check("Company: Research and Development.", j, Pass);
+    check("Status: Closed and priority: Low.", j, Fail);
+    check("If status is Open and priority is Low, call me.", j, Review);
+    check("Si estado es Open y prioridad es Low, avísame.", j, Review);
+    check("Status: Open and priority: Low?", j, Review);
+    check("Status: Open or priority: Low.", j, Review);
+    check("Status: Closed and priority: High. The client approved it.", j, Review);
+    check(
+        "The user wrote “Status: Open and priority: Low”.",
+        r#"{"status":"Closed","priority":"High","user_message":"Status: Open and priority: Low"}"#,
+        Pass,
+    );
+}
+
+#[test]
+fn unresolved_clauses_remain_individually_locatable() {
+    let r = req(
+        "Estado: Open y prioridad: High. María aprobó el cambio. The owner signed and the client paid.",
+        &[r#"{"status":"Open","priority":"High"}"#],
+    );
+    let input = prepare(&r);
+    let result = verify(&r).unwrap().content;
+    assert_eq!(result.outcome.decision, Review);
+    let mut gaps = vec![];
+    for c in &input.claims {
+        if c.attributes.get("channel").is_none_or(|id| id != "groundlens.structured") {
+            continue;
+        }
+        assert_eq!(c.text, input.answer[c.span.start..c.span.end]);
+        let ev = result
+            .graph
+            .evidence
+            .iter()
+            .find(|e| e.claim_id == c.id && e.verifier_id == "groundlens.structured")
+            .unwrap();
+        if c.attributes["path"].is_empty() {
+            assert_eq!(ev.receipt.notes, ["unverified_text"]);
+            gaps.push(c.text.as_str());
+        } else {
+            assert_eq!(ev.result, groundlens::gl_core::EvidenceResult::Supported);
+        }
+    }
+    assert_eq!(gaps, ["María aprobó el cambio.", "The owner signed", "and the client paid"]);
+}
+
+#[test]
+fn keep_a_verified_field_when_an_action_follows() {
+    let r = req("Status: Open and payment has been authorized.", &[r#"{"status":"Open"}"#]);
+    let content = verify(&r).unwrap().content;
+    assert_eq!(content.outcome.decision, Review);
+    let claims = prepare(&r).claims;
+    let fields = claims
+        .iter()
+        .filter(|c| c.attributes.contains_key("channel"))
+        .map(|c| c.text.as_str())
+        .collect::<Vec<_>>();
+    assert_eq!(fields, ["Status: Open", "and payment has been authorized"]);
+    check("Status: Open and payment has been authorized.", r#"{"status":"Closed"}"#, Fail);
+}

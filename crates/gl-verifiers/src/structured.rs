@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 //! Conservative comparisons against named JSON fields.
+mod clauses;
 mod extract;
 mod record;
 use crate::datetime;
@@ -21,7 +22,7 @@ impl FieldVerifier {
     fn new(id: &str, kind: ClaimKind) -> Self {
         Self(VerifierInfo {
             id: id.into(),
-            version: "0.2.0".into(),
+            version: if id == ID { "0.3.0" } else { "0.2.0" }.into(),
             kind: VerifierKind::Exact,
             determinism: Determinism::Exact,
             applies_to: vec![kind],

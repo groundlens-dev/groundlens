@@ -1,6 +1,6 @@
 # Deterministic field checks before Jev
 
-## Field policy 1.1.0
+## Field policy 1.2.0
 
 Pass the contents of policies/groundlens_fields_v1.yaml as VerifyRequest.policy_yaml. The engine default remains unchanged. The field checks are local and require no additional crates or model calls.
 
@@ -12,6 +12,22 @@ Both decision lists (any_contradiction_from and unsupported_from) must explicitl
 - **Normalization.** Labels, selected English and Spanish expressions, nested objects and version arrays are supported. Recognized literal quotes and message substrings check user_message without interpreting their contents as assertions. A quotation can verify what a customer said. It cannot verify that a task was completed. For invoices provide integer amounts or exact decimal strings and a currency code.
 
 For example, given `{"invoice":{"company":"Acme","total":"120.00","currency":"EUR"}}`, “The invoice total is 120 EUR” is supported. Adding “and payment has been authorized” leaves that clause uncovered. Replacing the currency with USD contradicts /invoice/currency. Each receipt names the logical field and, when different, its actual source pointer.
+
+### Individual assertions and whole-answer routing
+
+The structured extractor recognizes coordinated labels such as “Status: Open and priority: High” and “Estado: Open y prioridad: High”. It checks both against the same scoped record. A recognized second predicate ends the preceding enum value. A conjunction inside a name such as “Research and Development” stays in the value. Guards still see the surrounding sentence. Reported user messages retain their quotation checks.
+
+Unverified text is split at sentence and selected clause boundaries for attribution. Each remaining claim keeps a byte range in the normalized answer. For example, “Status: Open and payment has been authorized” can support the status while leaving payment unresolved. Splitting never turns a gap into support. Quoted passages and unfamiliar constructions can remain grouped. This grammar does not resolve pronouns or infer omitted subjects.
+
+Run the offline example from the workspace root with one JSON request per line.
+
+```sh
+cargo run --locked -p groundlens --example field_route <<'JSON'
+{"answer":"Status: Open and priority: High.","sources":[{"id":"ticket","text":"{\"status\":\"Open\",\"priority\":\"High\"}","provenance":{}}]}
+JSON
+```
+
+The example selects this field policy and emits one plan per answer. A FAIL with an explicit field contradiction is rejected locally. A PASS requires positive field evidence with no outstanding field claims. Everything else is escalated once with all unresolved spans. Keep the original question, sources and answer together for the judge. The example makes no network requests. Projected savings assume one baseline request per answer and count neither retries nor token usage. Validate both false approvals and false rejections before enabling automatic decisions.
 
 ### Limits
 
