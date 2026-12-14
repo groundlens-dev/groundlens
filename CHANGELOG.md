@@ -7,6 +7,11 @@ identical in the git tag and on PyPI.
 
 ## [Unreleased]
 
+- Expose positive support through MCP, OpenTelemetry and Langfuse. Add evidence
+  rationales to MCP and a Grafana panel splitting PASS by supporting evidence.
+- Include the policy on reason metrics so Grafana filters match the emitted labels.
+- Update the Claude Code and OpenClaw skill, Cursor and VS Code examples and review guidance.
+
 - Updated the GroundLens identity across the package, documentation and Claude plugin.
 
 ## [7.0.0]

@@ -48,6 +48,10 @@ them so problems stand out without a filter: `PASS` is `DEFAULT`, `REVIEW` is
 `WARNING`, `FAIL` is `ERROR`. To filter by decision, use the score, which keeps
 GroundLens's words.
 
+The check observation and score metadata include the boolean `has_support`.
+Filter for PASS with `has_support=false` to investigate gaps. True means one
+or more supported claims. A partially supported answer can still require review.
+
 ## Grafana, and any OpenTelemetry backend
 
 ```{code-block} python
@@ -81,7 +85,8 @@ Metrics:
 | Metric | Type | Attributes |
 |---|---|---|
 | `groundlens.decisions` | counter | `decision`, `policy` |
-| `groundlens.reasons` | counter | `reason`, `decision` |
+| `groundlens.reasons` | counter | `reason`, `decision`, `policy` |
+| `groundlens.support` | counter | `decision`, `policy`, `has_support` |
 | `groundlens.check.duration` | histogram, seconds | `stage` (`total`, `judge`, `engine`, `sign`, `store`), `policy` |
 
 In Prometheus these are `groundlens_decisions_total`,
@@ -95,6 +100,12 @@ and figures, so they differ on almost every record; they are on the span as
 the other.
 
 ### The dashboard
+
+Reimport the bundled dashboard after upgrading. The new panel splits PASS
+decisions by `has_support` using `groundlens_support_total`. Older deployments
+do not emit this metric. Missing data does not establish zero unsupported
+approvals. The reason counter includes the policy label from 7.0 onward.
+Trace spans carry the boolean `groundlens.has_support`.
 
 The connector ships a Grafana dashboard: decisions, reasons, latency by stage,
 and the latest `REVIEW` and `FAIL` with a link to each trace in Tempo.

@@ -66,6 +66,7 @@ def verify_answer(
     )
     return {
         "decision": record.decision,
+        "has_support": record.has_support,
         "policy_id": record.policy_id,
         "policy_hash": record.policy_hash,
         "content_hash": record.content_hash,
@@ -78,6 +79,7 @@ def verify_answer(
                 "verifier_id": e.verifier_id,
                 "claim_id": e.claim_id,
                 "result": e.result,
+                "rationale": e.rationale,
                 "score": e.score,
                 "source_id": e.source_id,
                 "source_text": e.source_text,

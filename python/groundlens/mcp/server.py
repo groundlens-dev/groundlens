@@ -41,14 +41,14 @@ def build_server() -> "MCPServer":
         version=__version__,
         website_url="https://groundlens.dev",
         instructions=(
-            "GroundLens provides deterministic guardrails for LLM answers. Before you send an answer written from "
-            "documents, call verify_answer with the answer and the passages it came from. It "
-            "checks every figure (amounts, rates, percentages, dates, units, and figures the "
-            "answer computed) against the passages without a model, and returns PASS, REVIEW "
-            "or FAIL with the reasons. On FAIL, fix the figures the reasons name; on REVIEW, "
-            "say what could not be confirmed. Pass scope (e.g. {\"entity\": \"ACME\"}) to "
-            "fail figures taken from another company. verify_records checks a log of records "
-            "offline; verify_run gates an MCP execution trace under an execution policy."
+            "GroundLens provides deterministic guardrails for LLM answers. Call verify_answer "
+            "with the draft and sources. Use the requested policy. For structured checks select "
+            "groundlens_fields_v1 and pass one JSON object per source as text for one entity. "
+            "Plain text does not activate field checks. PASS means the policy allowed the draft. "
+            "Inspect evidence for each material claim. has_support means at least one supported "
+            "claim, even on REVIEW or FAIL. On REVIEW request missing evidence or human review. "
+            "On FAIL correct the cited discrepancy and recheck. Tool errors are not verdicts. "
+            "verify_records checks signatures offline. verify_run checks execution traces."
         ),
     )
 
@@ -76,11 +76,12 @@ def build_server() -> "MCPServer":
     ) -> dict[str, Any]:
         """Check an answer against the passages it was written from, before you send it.
 
-        Every figure must be in the passages or follow from figures that are; no model
-        is used. Returns PASS, REVIEW or FAIL with the reasons, and the signed record.
+        Returns a signed decision, has_support and evidence with reasons. A PASS
+        may have no supporting evidence. Inspect individual claims before relying on them.
 
         sources: (id, text) pairs, {"id","text","provenance"} dicts, or bare strings.
-        policy: a built-in name (e.g. "eu_ai_act_high_risk_v1"), a path, or YAML.
+        policy: a built-in name, path or YAML. For JSON records use
+            "groundlens_fields_v1". The default checks numeric claims.
         scope: what the request is about, e.g. {"entity": "UPS"}; a figure taken
         from a source whose provenance is another entity fails.
         risk_class: the request's risk class, when the policy defines them.

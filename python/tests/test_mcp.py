@@ -154,3 +154,36 @@ def test_the_registry_entry_runs_the_mcp_subcommand_of_this_version():
     assert [a["value"] for a in package["packageArguments"]] == ["mcp"]
     help_text = subprocess.run([sys.executable, "-m", "groundlens.cli", "--help"], capture_output=True, text=True).stdout
     assert "mcp" in help_text
+
+
+def test_mcp_skill_reports_partial_support_and_preserves_signature():
+    from groundlens import Record
+
+    path = Path(__file__).resolve().parents[2] / "plugins/groundlens/skills/groundlens/SKILL.md"
+    request = json.loads(path.read_text(encoding="utf-8").split("```json")[1].split("```")[0])
+    result = tools.verify_answer(**request)
+    assert result["decision"] == "REVIEW" and result["has_support"] is True
+    assert any("/status" in e["rationale"] for e in result["evidence"] if e["result"] == "supported")
+    assert any("unverified_text" in e["notes"] for e in result["evidence"])
+    Record.from_json(json.dumps(result["record"])).verify()
+    unchecked = tools.verify_answer("Status: Closed.", ["Status: Open."], policy=request["policy"])
+    assert unchecked["decision"] == "PASS" and unchecked["has_support"] is False
+
+
+def test_editor_install_links_start_the_same_mcp_server():
+    import base64
+    import html
+    import re
+    from urllib.parse import parse_qs, urlparse
+
+    readme = (Path(__file__).resolve().parents[2] / "README.md").read_text(encoding="utf-8")
+    for host in ("cursor.com/en/install-mcp", "vscode.dev/redirect/mcp/install"):
+        links = re.findall(r'https://' + re.escape(host) + r'\?[^")]+', readme)
+        assert links
+        for link in links:
+            params = parse_qs(urlparse(html.unescape(link)).query)
+            assert params["name"] == ["groundlens"]
+            config = params["config"][0]
+            if host.startswith("cursor"):
+                config = base64.b64decode(config).decode()
+            assert json.loads(config) == {"command": "uvx", "args": ["--from", "groundlens[mcp]", "groundlens", "mcp"]}

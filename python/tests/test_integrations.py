@@ -182,6 +182,8 @@ def test_the_grafana_dashboard_queries_the_metrics_otel_writes():
     for name in ("groundlens_decisions_total", "groundlens_reasons_total", "groundlens_check_duration_seconds_bucket"):
         assert name in exprs
     assert 'name = "groundlens.check"' in exprs
+    for flag in ("true", "false"):
+        assert f'groundlens_support_total{{policy=~"$policy",decision="PASS",has_support="{flag}"}}' in exprs
     assert len({p["id"] for p in dash["panels"]}) == len(dash["panels"])
 
 
@@ -232,3 +234,36 @@ def test_the_example_policies_load():
     here = Path(__file__).resolve().parents[2] / "examples" / "observability"
     for name in ("credit_desk.yaml", "credit_desk_judged.yaml"):
         assert gl.Policy.coerce(here / name).hash.startswith("sha256:")
+
+
+@pytest.mark.parametrize(
+    "answer, source, decision, support, reason",
+    [
+        ("Status: Open.", '{"status":"Open"}', "PASS", True, None),
+        ("Status: Closed.", "Status: Open.", "PASS", False, None),
+        ("Status: Open and payment has been authorized.", '{"status":"Open"}', "REVIEW", True,
+         "groundlens.structured.unsupported"),
+        ("Monday 7:00 PM to 10:30 PM", '{"hours":{"Monday":"7:0-10:30"}}', "FAIL", False,
+         "groundlens.datetime.contradicted"),
+    ],
+)
+def test_field_support_reaches_both_observers(tmp_path, answer, source, decision, support, reason):
+    provider, spans, meters, reader = otel_setup()
+    client = LangfuseStandIn(provider.get_tracer("langfuse-sdk"))
+    observer = gl.integrations.otel(provider.get_tracer("groundlens"), meters.get_meter("groundlens"))
+    v = gl.Verifier("groundlens_fields_v1", sink=gl.sinks.jsonl(tmp_path),
+                    observers=[observer, gl.integrations.langfuse(client)])
+    record = v.check(answer=answer, passages=[source])
+    assert record.decision == decision
+    checks = [s.attributes for s in spans.get_finished_spans() if s.name == "groundlens.check"]
+    assert len(checks) == 2 and all(a["groundlens.has_support"] is support for a in checks)
+    assert any(a.get("langfuse.observation.metadata.has_support") is support for a in checks)
+    assert client.scores[0]["metadata"]["has_support"] is support
+    assert client.scores[0]["value"] == decision
+    points = metric_points(reader)
+    (point,) = points["groundlens.support"]
+    assert point.value == 1
+    assert point.attributes == {"policy": record.policy_id, "decision": decision, "has_support": str(support).lower()}
+    if reason:
+        assert any(p.attributes == {"policy": record.policy_id, "decision": decision, "reason": reason}
+                   for p in points["groundlens.reasons"])
