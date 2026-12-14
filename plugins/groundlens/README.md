@@ -1,13 +1,12 @@
 # GroundLens for Claude Code, Codex and OpenClaw
 
-Before your assistant sends you an answer with figures taken from your documents, it checks
-the draft with GroundLens:
+Check a draft against documents or JSON records before acting on it.
 
-- **PASS**: every figure it could check is in your documents or follows from them. The answer goes out.
-- **FAIL**: a figure is wrong, does not add up, or belongs to another company. The assistant fixes it from the source and checks again.
-- **REVIEW**: something could not be confirmed. The answer goes out, saying which figure.
+- **PASS** means the policy allows the draft. Confirm the required claims have support.
+- **FAIL** identifies a conflict. Correct it from the source and verify again.
+- **REVIEW** calls for more evidence or a reviewer. Keep unresolved claims explicit.
 
-It runs on your machine in a few milliseconds. No account, no API key, no second model.
+The deterministic checks run locally without a model.
 
 ## What is inside
 
@@ -40,11 +39,17 @@ codex mcp add groundlens -- uvx --from "groundlens[mcp]" groundlens mcp
 clawhub install groundlens
 ```
 
-## Limits
+## GroundLens 7 and later
 
-GroundLens checks figures, arithmetic, who a figure belongs to and whether the answer
-addresses the question. It does not judge the meaning of free text: a wrong sentence with
-no figures will usually pass. PASS means "no figure problem found", not "true".
+For JSON sources, call `verify_answer` with `policy="groundlens_fields_v1"`.
+A ticket can support its status while leaving payment authorization unresolved.
+Inspect `evidence` for each material claim. `has_support` means at least one claim
+has support. Plain text does not activate field checks.
+
+Check the server version before using this policy. The Claude plugin pins
+its server to a published release. If the running server is older than 7,
+upgrade it before requesting field checks. See the [skill](skills/groundlens/SKILL.md)
+for a complete example and CLI exit codes.
 
 ## Privacy
 
@@ -56,7 +61,7 @@ Everything runs on your machine.
   disk unless you pass a log path yourself.
 - **Sharing:** none. No telemetry, no analytics, no network calls. The only download is the
   `groundlens` package and its dependencies from PyPI when `uvx` first starts the server;
-  their exact versions and hashes are in `uv.lock` (from `pyproject.toml`).
+  the manifest pins GroundLens. The repository lockfile records a resolved dependency set.
 - **Retention:** none. Nothing is kept after the call returns.
 - **Contact:** javier@groundlens.dev
 

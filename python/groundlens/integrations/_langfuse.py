@@ -68,6 +68,7 @@ class Langfuse:
                 _LEVEL: LEVELS.get(r.decision, "DEFAULT"),
                 _OUTPUT: r.decision,
                 _METADATA + ".decision": r.decision,
+                _METADATA + ".has_support": r.has_support,
                 _METADATA + ".reasons": ", ".join(reason_codes(r)) or None,
                 _METADATA + ".record_id": r.record_id,
                 _METADATA + ".record_hash": r.record_hash,
@@ -102,7 +103,10 @@ class Langfuse:
             # list and filters show it, and so does the check's Scores tab.
             observation_id=format(ctx.span_id, "016x"),
             comment=", ".join(reason_codes(r)) or None,
-            metadata={"record_id": r.record_id, "record_hash": r.record_hash, "policy": r.policy_id},
+            metadata={
+                "record_id": r.record_id, "record_hash": r.record_hash,
+                "policy": r.policy_id, "has_support": r.has_support,
+            },
         )
 
 

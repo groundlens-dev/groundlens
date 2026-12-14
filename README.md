@@ -160,6 +160,7 @@ verifier = gl.Verifier(sink=gl.sinks.jsonl("records/"), observers=[gl.integratio
 Call `check` inside the observation that produced the answer, and its trace gets:
 
 - **Score `groundlens.decision`:** categorical, `PASS`, `REVIEW` or `FAIL`, on the check and on its trace. Filter traces by it, chart it, export it.
+- **Evidence:** inspect `has_support` in the observation and score metadata. A single supported claim can coexist with REVIEW or FAIL.
 - **Observation `groundlens.check`:** type `guardrail`. The reasons are its status message, one per line. Its level follows Langfuse's own scale: `PASS` is `DEFAULT`, `REVIEW` is `WARNING`, `FAIL` is `ERROR`.
 - **Metadata of the check:** decision, reason codes (`groundlens.scope.contradicted`), policy, and the id and hash of the signed record behind it.
 - **Judge:** a `generation` observation with the model name, next to your own model calls.
@@ -180,7 +181,7 @@ Spans and metrics go through the providers your application already configured: 
 
 - **Metrics:** `groundlens_decisions_total{decision, policy}`, `groundlens_reasons_total{reason, decision}`, `groundlens_check_duration_seconds{stage}` with stage `total`, `engine`, `judge`, `sign`, `store`.
 - **Spans:** `groundlens.check` with `groundlens.decision`, `groundlens.reasons`, record id and hash; children per verifier, the judge (`gen_ai.*`) and the store.
-- **Dashboard:** the one in the image. `gl.integrations.grafana_dashboard()` returns the path of its JSON; import it in **Dashboards → New → Import**.
+- **Dashboard:** use *PASS by supporting evidence* to spot approvals with no supported claims. `gl.integrations.grafana_dashboard()` returns the path of its JSON; import it in **Dashboards → New → Import**.
 - **PromQL, share of answers that failed:**
 
   ```promql
@@ -207,6 +208,10 @@ Your assistant checks its own draft before it answers. Three read-only tools ove
 
 [![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=groundlens&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_GroundLens-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=groundlens&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D)
+
+In GroundLens 7, call `verify_answer` with `policy="groundlens_fields_v1"`
+for scoped JSON records. Check `has_support` and individual evidence entries
+before acting on a PASS. [Cursor, VS Code and MCP examples](https://groundlens.readthedocs.io/en/latest/guides/mcp-server.html).
 
 - **Claude Code** (plugin: the MCP server plus a skill that tells Claude when to check):
 
@@ -240,8 +245,8 @@ Your assistant checks its own draft before it answers. Three read-only tools ove
 [A skill on ClawHub](https://clawhub.ai/javihaus/groundlens), the skill registry of [OpenClaw](https://github.com/openclaw/openclaw). Before your assistant sends an answer with figures taken from your documents, it runs `groundlens verify` on its draft:
 
 - **PASS:** apply your release policy and check the evidence required for this use case.
-- **FAIL:** it fixes the figure from the source and checks again.
-- **REVIEW:** the answer goes out, saying which figure it could not confirm.
+- **FAIL:** correct the conflicting value from the source and check again.
+- **REVIEW:** identify the unresolved claim and request evidence or human review.
 
 Runs on your machine, with no API key and no second model. The skill is in [`plugins/groundlens/skills/groundlens`](https://github.com/groundlens-dev/groundlens/blob/main/plugins/groundlens/skills/groundlens/SKILL.md), the same one the Claude Code plugin uses. OpenClaw can also use the [MCP server](#mcp) directly, with `openclaw mcp add`.
 

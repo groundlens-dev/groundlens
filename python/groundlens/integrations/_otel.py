@@ -24,7 +24,8 @@ Spans::
 Metrics:
 
 - ``groundlens.decisions``: counter, by ``decision`` and ``policy``.
-- ``groundlens.reasons``: counter, by ``reason`` (a code such as
+- ``groundlens.support``: counter by decision, policy and presence of any support.
+- ``groundlens.reasons``: counter, by ``policy``, ``reason`` (a code such as
   ``groundlens.numeric.contradicted``, see :func:`groundlens.observe.reason_code`)
   and ``decision``.
 - ``groundlens.check.duration``: histogram in seconds, by ``stage``
@@ -81,6 +82,9 @@ class OpenTelemetry:
         self.decisions = meter.create_counter(
             "groundlens.decisions", unit="{answer}", description="Answers checked, by decision"
         )
+        self.support = meter.create_counter(
+            "groundlens.support", unit="{answer}", description="Answers with or without any supported claim"
+        )
         self.reasons = meter.create_counter(
             "groundlens.reasons", unit="{reason}", description="Why answers did not pass"
         )
@@ -117,6 +121,7 @@ class OpenTelemetry:
                 None,
                 {
                     "groundlens.decision": r.decision,
+                    "groundlens.has_support": r.has_support,
                     # Strings, not arrays: every tracing backend can show and
                     # filter a string; not all of them do arrays.
                     "groundlens.reasons": ", ".join(reason_codes(r)) or None,
@@ -183,8 +188,11 @@ class OpenTelemetry:
     def _measure(self, event: CheckEvent) -> None:
         r = event.record
         self.decisions.add(1, {"decision": r.decision, "policy": r.policy_id})
+        self.support.add(1, {
+            "decision": r.decision, "policy": r.policy_id, "has_support": "true" if r.has_support else "false"
+        })
         for code in reason_codes(r):
-            self.reasons.add(1, {"reason": code, "decision": r.decision})
+            self.reasons.add(1, {"reason": code, "decision": r.decision, "policy": r.policy_id})
         stages = {"total": event.duration_ms, "engine": event.engine.duration_ms}
         for name, step in (("judge", event.judge), ("sign", event.sign), ("store", event.store)):
             if step is not None:

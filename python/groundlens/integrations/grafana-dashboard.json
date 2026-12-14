@@ -619,6 +619,65 @@
         "w": 12,
         "h": 10
       }
+    },
+    {
+      "type": "timeseries",
+      "title": "PASS by supporting evidence",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(increase(groundlens_support_total{policy=~\"$policy\",decision=\"PASS\",has_support=\"false\"}[$__rate_interval]))",
+          "legendFormat": "No supported claims"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum(increase(groundlens_support_total{policy=~\"$policy\",decision=\"PASS\",has_support=\"true\"}[$__rate_interval]))",
+          "legendFormat": "At least one supported claim"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal"
+            },
+            "lineWidth": 1
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "id": 11,
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 8
+      },
+      "description": "Any support means at least one supported claim. Partial support is possible. Requires GroundLens 7 telemetry."
     }
   ]
 }

@@ -46,12 +46,25 @@ groundlens-mcp            # runs the server over stdio
 ## Connecting a client
 
 An MCP client launches the server as a subprocess and talks to it over stdio.
-The configuration looks the same across clients; the shape is:
+Cursor uses `mcpServers` in `.cursor/mcp.json`. Merge the following entry into the existing configuration.
 
 ```{code-block} json
 {
   "mcpServers": {
     "groundlens": {
+      "command": "groundlens-mcp"
+    }
+  }
+}
+```
+
+VS Code uses `servers` in `.vscode/mcp.json`.
+
+```{code-block} json
+{
+  "servers": {
+    "groundlens": {
+      "type": "stdio",
       "command": "groundlens-mcp"
     }
   }
@@ -71,14 +84,14 @@ If the command is not on the client's `PATH`, use the interpreter form:
 }
 ```
 
-With [uv](https://docs.astral.sh/uv/), nothing needs to be installed first:
+For Cursor and other clients using `mcpServers`, [uv](https://docs.astral.sh/uv/) can install the package on first use.
 
 ```{code-block} json
 {
   "mcpServers": {
     "groundlens": {
       "command": "uvx",
-      "args": ["--from", "groundlens[mcp]", "groundlens-mcp"]
+      "args": ["--from", "groundlens[mcp]", "groundlens", "mcp"]
     }
   }
 }
@@ -90,6 +103,24 @@ Keep `--from "groundlens[mcp]"`. Without it, `uvx groundlens-mcp` installs
 Once connected, the client lists the three tools and can call them. For example,
 an agent can call `verify_answer` on its own draft before returning it, and act
 on a `FAIL`.
+
+## Verify a JSON record
+
+With a 7.x server, call `verify_answer` with these arguments.
+
+```{code-block} json
+{
+  "answer": "Status: Open and payment has been authorized.",
+  "sources": [{"id": "ticket", "text": "{\"status\":\"Open\"}"}],
+  "policy": "groundlens_fields_v1"
+}
+```
+
+Expect REVIEW and `has_support=true`. Inspect the individual `evidence` items.
+The status matches `/status`. Payment authorization needs additional evidence.
+Each item includes its `rationale`. A PASS may have `has_support=false`, for
+example if no field verifier applied. A tool error is separate from all three
+decisions. Use the signed `record` for offline verification.
 
 ## What runs where
 
