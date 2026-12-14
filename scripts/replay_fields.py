@@ -15,20 +15,22 @@ CHANNELS = {"groundlens.datetime", "groundlens.structured"}
 
 
 def replay(data, binary, output):
-    with zipfile.ZipFile(data / "pilot.zip") as archive:
-        for name, digest in json.loads(archive.read("manifest.json"))["inputs"].items():
-            if name not in ("response.jsonl", "source_info.jsonl"):
-                raise ValueError(name)
-            if hashlib.sha256((data / name).read_bytes()).hexdigest() != digest:
-                raise ValueError(f"Dataset hash mismatch for {name}")
-        local = json.loads(archive.read("local.json"))
-        jev = json.loads(archive.read("jev.json"))
+    local, jev = {}, {}
+    if (data / "pilot.zip").exists():
+        with zipfile.ZipFile(data / "pilot.zip") as archive:
+            for name, digest in json.loads(archive.read("manifest.json"))["inputs"].items():
+                if name not in ("response.jsonl", "source_info.jsonl"):
+                    raise ValueError(name)
+                if hashlib.sha256((data / name).read_bytes()).hexdigest() != digest:
+                    raise ValueError(f"Dataset hash mismatch for {name}")
+            local = json.loads(archive.read("local.json"))
+            jev = json.loads(archive.read("jev.json"))
     with (data / "source_info.jsonl").open(encoding="utf-8") as f:
         sources = {x["source_id"]: x for x in map(json.loads, f)}
     with (data / "response.jsonl").open(encoding="utf-8") as f:
         answers = {x["id"]: x for x in map(json.loads, f) if x["split"] == "test"}
-    policy = (ROOT / "policies/groundlens_fields_v1.yaml").read_text()
-    keys = sorted(local)
+    policy = "groundlens_fields_v1"
+    keys = sorted(local or answers)
     requests = []
     for key in keys:
         answer = answers[key]
@@ -52,8 +54,8 @@ def replay(data, binary, output):
             if text.count(fragment) == 1:
                 start = text.index(fragment)
                 overlap |= any(x["start"] < start + len(fragment) and x["end"] > start for x in answer["labels"])
-        rows.append(dict(id=key, source_id=answer["source_id"], task=local[key]["task"],
-                         annotated=bool(answer["labels"]), original=local[key]["decision"],
+        rows.append(dict(id=key, source_id=answer["source_id"], task=sources[answer["source_id"]]["task_type"],
+                         annotated=bool(answer["labels"]), original=local.get(key, {}).get("decision", ""),
                          fields=record["outcome"]["decision"], jev=jev.get(key, {}).get("decision", ""),
                          hold=bool(hits), overlap=overlap,
                          findings=json.dumps([e["rationale"] for e in hits], ensure_ascii=False)))
@@ -61,7 +63,11 @@ def replay(data, binary, output):
         writer = csv.DictWriter(f, fieldnames=rows[0])
         writer.writeheader()
         writer.writerows(rows)
+    print("By task, annotation and policy decision:", Counter(
+        (r["task"], r["annotated"], r["fields"]) for r in rows))
     for group in (rows, [r for r in rows if r["jev"]]):
+        if not group:
+            continue
         held = [r for r in group if r["hold"]]
         print(len(group), "answers,", len(held), "held,", sum(r["annotated"] for r in held),
               "annotated,", sum(r["overlap"] for r in held), "localized,", Counter(r["jev"] for r in held))

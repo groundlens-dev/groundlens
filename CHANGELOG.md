@@ -7,7 +7,33 @@ identical in the git tag and on PyPI.
 
 ## [Unreleased]
 
+## [7.0.0]
+
+### Migration
+
+The default policy remains `groundlens_default_v1`. Select `groundlens_fields_v1`
+for record checks. The Rust `BUILTIN` array grows from two to three entries.
+Replay existing inputs before deploying. Numeric parsing changes affect all
+policies. The engine version changes new content hashes, including the invoice
+golden hash. Existing signed records retain their original bytes and signatures.
+
 ### Added
+
+- Embedded field policy 1.4.0, with `groundlens.datetime` and `groundlens.structured`
+  inside the existing verifier crate. Check scoped JSON paths, calendar dates,
+  weekday hours, ticket attributes, business fields and selected review attributions.
+- Separate supported assertions from unresolved fragments in record-backed answers.
+  Python `Record.has_support` reports whether any evidence item is supported.
+- Offline replay of public RAGTruth files and a separate routing example.
+  See the [evaluation and limitations](https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md).
+
+### Fixed
+
+- Handle tight ranges, COVID-19 and selected summary word budgets during
+  numeric extraction. Keep the numbers in the body of the summary.
+- Resolve yanked Rust dependencies and align CI dependency pins.
+
+### Integrations and documentation
 
 - **Claude plugin:** the MCP server is declared in `plugins/groundlens/.mcp.json`, next to
   `pyproject.toml` and `uv.lock`, so the directory finds the lockfile beside the file that
@@ -55,12 +81,6 @@ identical in the git tag and on PyPI.
 is no patched release, so the check failed on every pull request. It is not a
 vulnerability. Every other advisory still fails the build. The plan is to replace
 `chrono` with `jiff` or `time` and remove the ignore (issue #407).
-
-- **README headline** says what GroundLens checks (figures, who an answer is
-  about, whether it answers the question) and cites two measurements on data
-  never used in development: FinQA (3 of 4 wrong answers stopped) and
-  LLM-AggreFact claims with a number (half of the unsupported ones). The
-  footnote gives both, with their price, and links to `BENCHMARK.md`.
 
 ## [6.0.5] - 2026-10-16
 

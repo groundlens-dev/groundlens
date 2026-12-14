@@ -20,7 +20,7 @@ fn req(answer: &str, docs: &[&str]) -> VerifyRequest {
             })
             .collect(),
     );
-    r.policy_yaml = include_str!("../../../policies/groundlens_fields_v1.yaml").into();
+    r.policy_yaml = "groundlens_fields_v1".into();
     r
 }
 fn check(a: &str, d: &str, want: Decision) {

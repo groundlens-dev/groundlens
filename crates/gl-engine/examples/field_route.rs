@@ -13,7 +13,7 @@ use serde_json::{json, Value};
 use std::io::BufRead;
 
 fn plan(mut request: VerifyRequest) -> groundlens::gl_core::Result<Value> {
-    request.policy_yaml = include_str!("../../../policies/groundlens_fields_v1.yaml").into();
+    request.policy_yaml = "groundlens_fields_v1".into();
     let input = prepare(&request);
     let content = verify(&request)?.content;
     // A phrase may assert several fields. Count it once and require

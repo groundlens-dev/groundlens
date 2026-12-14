@@ -70,7 +70,7 @@ class Policy:
             return cls.default()
         text = _engine.builtin_policy_yaml(name)
         if text is None:
-            raise ValueError(f"{name!r}: no such file, and not a shipped policy (groundlens_default_v1, eu_ai_act_high_risk_v1)")
+            raise ValueError(f"{name!r}: no such file, and not a shipped policy (groundlens_default_v1, groundlens_fields_v1, eu_ai_act_high_risk_v1)")
         return cls.from_yaml(text)
 
     @classmethod

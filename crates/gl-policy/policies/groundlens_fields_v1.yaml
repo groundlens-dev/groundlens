@@ -1,0 +1,24 @@
+id: groundlens_fields_v1
+version: 1.4.0
+description: >
+  An explicit mismatch fails. Missing or conflicting fields and uncovered text in record-based answers go to review.
+  Numeric claims must be exactly supported by the sources. A numeric
+  contradiction fails the answer, and so does a figure taken from a passage
+  outside the request's scope. A figure the sources do not contain, and the
+  answer cannot recompute from figures they do, goes to review, and so does
+  an answer whose figure is not the kind or unit the question asked for, and
+  any claim no deterministic verifier can resolve. No model is needed and no generative
+  verifier decides.
+verifiers:
+  required: [groundlens.numeric]
+  recommended: [groundlens.datetime, groundlens.structured, groundlens.scope, groundlens.intent, groundlens.rules.*]
+  forbidden: [llm_judge.*]
+determinism:
+  minimum_to_decide: reproducible
+decision:
+  any_contradiction_from: [groundlens.datetime, groundlens.structured, groundlens.numeric, groundlens.scope, groundlens.rules.*]
+  unsupported_from: [groundlens.datetime, groundlens.structured, groundlens.numeric, groundlens.scope, groundlens.intent]
+  tolerate_notes: [year_not_in_sources]
+  unresolved_claims: REVIEW
+  conflicts: REVIEW
+  tolerate_unresolved_kinds: [word, statement]

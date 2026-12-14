@@ -4,7 +4,7 @@
 
 ![GroundLens: the answer and its passages go through GroundLens first, then an LLM judge, then human review. A policy decides, and every check leaves a signed record.](https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/groundlens_diagram.png)
 
-# Guardrails for LLM answers
+# Guardrails for AI-generated answers
 
 <br>
 
@@ -15,16 +15,9 @@
 
 <br>
 
-<p align="center">GroundLens checks AI answers against your documents:</p>
-<p align="center">the figures, who they are about, and whether they answer the question.</p>
-<br>
-<p align="center">On financial answers it had never seen, it stopped 3 of 4 wrong ones;</p>
-<p align="center">on public claims with numbers, half of the unsupported ones.</p>
-<p align="center">About 10 ms per check, deterministic, no LLM in the loop.<sup><a href="#measured-on">1</a></sup></p>
-
-
-<br>
-
+<p align="center"><b>GroundLens is a deterministic verification engine.</b></p>
+<p align="center">Check figures, dates and structured fields against source records. Apply your policy and keep signed evidence for AI assurance and governance.</p>
+<p align="center"><a href="#verify-a-record">Try a ticket</a> · <a href="https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md">7.0 evaluation</a> · <a href="#measured-on">Earlier measurements</a></p>
 
 <table>
   <tr>
@@ -108,6 +101,40 @@ FAIL ['c2: groundlens.numeric contradicted: €42.1 million not in sources; near
 Runs locally: no account, no API key, no model, no network. The signed record is in `records/` before `check` returns.
 
 <br>
+
+## Verify a record
+
+A ticket says it is open. Can we tell a customer that payment was authorized?
+
+```python
+from groundlens import verify
+
+source = ['{"status":"Open"}']
+for answer in (
+    "Status: Open.",
+    "Status: Closed.",
+    "Status: Open and payment has been authorized.",
+):
+    record = verify(answer, source, policy="groundlens_fields_v1")
+    record.verify()  # Check the signature and hashes offline.
+    print(record.decision, record.has_support, record.reasons)
+```
+
+| Decision | Any support? | What happened |
+|---|---|---|
+| PASS | Yes | The status matches `/status`. |
+| FAIL | No | The answer says Closed. The record says Open. |
+| REVIEW | Yes | Only the status is supported. The payment assertion remains unresolved. |
+
+A PASS means the policy allowed the answer. It can occur with **zero supporting evidence**.
+`record.has_support` reports whether any claim has support, even on a mixed answer.
+Inspect `record.evidence` to see which claim the source supports. A signature protects record integrity.
+It cannot establish that the source is correct.
+
+Use one JSON object per source and scope the request to one entity. Plain prose does
+not activate field checks. The default policy continues to focus on numeric checks.
+The field grammar covers selected English expressions. Route unfamiliar wording and
+claims requiring interpretation to a reviewer or a separate judge.
 
 ## Integration
 
@@ -204,7 +231,7 @@ Your assistant checks its own draft before it answers. Three read-only tools ove
 
 [A skill on ClawHub](https://clawhub.ai/javihaus/groundlens), the skill registry of [OpenClaw](https://github.com/openclaw/openclaw). Before your assistant sends an answer with figures taken from your documents, it runs `groundlens verify` on its draft:
 
-- **PASS:** the answer goes out.
+- **PASS:** apply your release policy and check the evidence required for this use case.
 - **FAIL:** it fixes the figure from the source and checks again.
 - **REVIEW:** the answer goes out, saying which figure it could not confirm.
 
@@ -299,7 +326,7 @@ The engine is Rust, shipped as a Python wheel (abi3, Python 3.10+), with a stand
 
 | Parameter of `Verifier` | Options |
 |---|---|
-| `policy` | `groundlens_default_v1` (default), `eu_ai_act_high_risk_v1`, or your YAML, which can `extends` either |
+| `policy` | `groundlens_default_v1` (default), `groundlens_fields_v1`, `eu_ai_act_high_risk_v1`, or your own YAML |
 | `signer` | `local_key` (development), `aws_kms`, `azure_key_vault`, `pkcs11` |
 | `sink` | `jsonl`, `s3_object_lock`, `azure_blob`, `postgres` |
 | `judge` | `openai_compatible` (OpenAI, vLLM, Ollama…), `azure_openai`, `bedrock`; optional |
@@ -319,11 +346,12 @@ The engine is Rust, shipped as a Python wheel (abi3, Python 3.10+), with a stand
 
 The checks produce evidence. The policy decides what that evidence means for you: what fails, what goes to a person, and what PASS allows. It is a short YAML file that you own and version with your code. The same answer under two policies can get two different decisions, and both are correct; that difference is your risk appetite, written down.
 
-Two policies ship with GroundLens:
+Three policies ship with GroundLens:
 
 | Policy | For |
 |---|---|
 | `groundlens_default_v1` (default) | any application. A contradicted figure or a figure from outside the scope fails; an answer of the wrong kind or unit goes to review. No model decides. |
+| `groundlens_fields_v1` | JSON records. Check named fields, dates and opening hours. Send gaps in record coverage to review. |
 | `eu_ai_act_high_risk_v1` | systems under Annex III of the EU AI Act. The same rules, with each decision mapped to Art. 15(1) accuracy, Art. 14(4)(a) human oversight and Art. 12(1) record keeping. |
 
 ### Write your own policy

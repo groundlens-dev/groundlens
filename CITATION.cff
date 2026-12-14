@@ -11,12 +11,6 @@ authors:
 repository-code: https://github.com/groundlens-dev/groundlens
 url: https://groundlens.dev
 abstract: >-
-  Guardrails for LLM answers. GroundLens checks an LLM answer against its
-  sources without a model, decides PASS, REVIEW or FAIL under your policy, and
-  keeps a signed record. The exact checks cover figures, arithmetic, the
-  entity each figure comes from and the kind of answer asked for; a judge,
-  the user's own model, is optional and can only escalate. Every decision is
-  sealed in a signed, hash-chained record that anyone can verify offline.
+  Deterministic verification engine for AI-generated answers. Check figures and structured fields against sources, apply a policy and keep signed records.
 license: Apache-2.0
-version: 6.0.5
-date-released: '2026-10-16'
+version: 7.0.0

@@ -4,17 +4,16 @@
 :width: 640px
 ```
 
-# Guardrails for LLM answers
+# Guardrails for AI-generated answers
 
-GroundLens checks an LLM answer against its sources without a model, decides
-PASS, REVIEW or FAIL under your policy, and keeps a signed record.
+GroundLens is a deterministic verification engine. It checks figures and selected
+fields against sources and returns PASS, REVIEW or FAIL under your policy.
+For AI assurance and governance, each signed record preserves the evidence,
+policy hash and decision for offline inspection.
 
-It checks every figure against the passages the answer was written from, and
-where each figure came from. A policy you own turns that evidence into a
-decision, and the record of it is signed and stored before the decision
-returns. Anyone can verify the records offline, with the public key alone. If
-you already run an LLM judge, GroundLens runs first, and a FAIL never reaches
-the judge.
+Start with [a ticket and three decisions](getting-started/quickstart.md#verify-a-record).
+Read the [field verification guide](design/field-verifiers.md) before enabling
+automatic decisions. A policy can allow text that no verifier understood.
 
 ```{admonition} Who this is for
 Teams whose LLM answers carry figures from documents, in finance, credit,
@@ -113,5 +112,6 @@ changelog
 :hidden:
 :caption: Design
 
+design/field-verifiers
 design/next
 ```

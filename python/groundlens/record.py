@@ -173,6 +173,15 @@ class Record:
         return tuple(items)
 
     @property
+    def has_support(self) -> bool:
+        """Whether any claim has a supported result, even on REVIEW or FAIL.
+
+        This does not imply full coverage. Inspect evidence for the claim,
+        verifier and source before relying on a particular fact.
+        """
+        return any(item["result"] == "supported" for item in self.raw["content"]["graph"]["evidence"])
+
+    @property
     def verifiers(self) -> tuple[dict[str, Any], ...]:
         return tuple(self.raw["content"]["graph"]["verifiers"])
 
