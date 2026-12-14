@@ -5,7 +5,7 @@
 | Version | Supported |
 |---|---|
 | latest release | yes |
-| earlier 5.x and 4.x | no: upgrade to the latest release; records they wrote stay verifiable |
+| superseded 6.x, 5.x and 4.x | no: upgrade to the latest release; records they wrote stay verifiable |
 | 3.x | no: it is the previous Python implementation, kept at tag `v3.1.0` for reproducibility |
 | 2.x and earlier | no, and its published figures were withdrawn |
 

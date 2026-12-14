@@ -1,6 +1,6 @@
 [package]
 name = "groundlens"
-description = "Guardrails for LLM answers: check an answer against its sources without a model, decide PASS, REVIEW or FAIL under a policy, and keep a signed record"
+description = "Deterministic verification engine for AI-generated answers. Check figures and structured fields against sources, apply a policy and keep signed records."
 readme = "../../README.md"
 homepage = "https://groundlens.dev"
 documentation = "https://groundlens.readthedocs.io"

@@ -41,7 +41,7 @@ pub struct VerifyRequest {
     pub question: Option<String>,
     #[serde(default = "und")]
     pub locale: String,
-    /// Policy YAML. Empty means [`DEFAULT_POLICY_YAML`].
+    /// Policy YAML or a built-in name. Empty means [`DEFAULT_POLICY_YAML`].
     #[serde(default)]
     pub policy_yaml: String,
     /// Rule sets as JSON documents.
@@ -104,7 +104,7 @@ impl VerifyRequest {
 /// The policy a request runs under: its own YAML, or the default.
 fn request_policy(req: &VerifyRequest) -> Result<Policy> {
     let policy_yaml = if req.policy_yaml.trim().is_empty() { DEFAULT_POLICY_YAML } else { &req.policy_yaml };
-    Policy::from_yaml(policy_yaml)
+    load_policy(policy_yaml)
 }
 
 /// Apply what the policy fixes over what the request asked for. The policy

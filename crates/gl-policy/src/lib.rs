@@ -53,8 +53,14 @@ use std::collections::BTreeMap;
 /// The policies shipped inside every build, by id. A policy can `extends`
 /// any of them. The repository keeps copies under `policies/` and in the
 /// Python package; tests check the copies are byte-identical.
-pub const BUILTIN: [(&str, &str); 2] =
-    [("groundlens_default_v1", GROUNDLENS_DEFAULT_V1), ("eu_ai_act_high_risk_v1", EU_AI_ACT_HIGH_RISK_V1)];
+pub const BUILTIN: [(&str, &str); 3] = [
+    ("groundlens_default_v1", GROUNDLENS_DEFAULT_V1),
+    ("eu_ai_act_high_risk_v1", EU_AI_ACT_HIGH_RISK_V1),
+    ("groundlens_fields_v1", GROUNDLENS_FIELDS_V1),
+];
+
+/// Opt-in field and datetime checks for record-backed answers.
+pub const GROUNDLENS_FIELDS_V1: &str = include_str!("../policies/groundlens_fields_v1.yaml");
 
 /// `groundlens_default_v1`: numeric contradictions and out-of-scope figures
 /// fail, anything unresolved goes to review, no model and no judge.
@@ -894,6 +900,10 @@ regulatory_mapping:
     #[test]
     fn the_repository_copy_of_the_shipped_policy_is_identical() {
         let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+        assert_eq!(
+            std::fs::read_to_string(format!("{root}/policies/groundlens_fields_v1.yaml")).unwrap(),
+            GROUNDLENS_FIELDS_V1
+        );
         let eu = builtin("eu_ai_act_high_risk_v1").unwrap();
         let text = std::fs::read_to_string(format!("{root}/policies/eu_ai_act_high_risk_v1.yaml")).unwrap();
         assert_eq!(

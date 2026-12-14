@@ -3,6 +3,40 @@
 This page verifies one answer end to end, in Python and on the command line,
 and shows what comes back. It needs no model.
 
+## Verify a record
+
+A ticket says it is open. Can we tell a customer that payment was authorized?
+
+```python
+from groundlens import verify
+
+source = ['{"status":"Open"}']
+for answer in (
+    "Status: Open.",
+    "Status: Closed.",
+    "Status: Open and payment has been authorized.",
+):
+    record = verify(answer, source, policy="groundlens_fields_v1")
+    record.verify()  # Check the signature and hashes offline.
+    print(record.decision, record.has_support, record.reasons)
+```
+
+| Decision | Any support? | What happened |
+|---|---|---|
+| PASS | Yes | The status matches `/status`. |
+| FAIL | No | The answer says Closed. The record says Open. |
+| REVIEW | Yes | Only the status is supported. The payment assertion remains unresolved. |
+
+A PASS means the policy allowed the answer. It can occur with **zero supporting evidence**.
+`record.has_support` reports whether any claim has support, even on a mixed answer.
+Inspect `record.evidence` to see which claim the source supports. A signature protects record integrity.
+It cannot establish that the source is correct.
+
+Use one JSON object per source and scope the request to one entity. Plain prose does
+not activate field checks. The default policy continues to focus on numeric checks.
+The field grammar covers selected English expressions. Route unfamiliar wording and
+claims requiring interpretation to a reviewer or a separate judge.
+
 ## Verify an answer in Python
 
 ```{code-block} python

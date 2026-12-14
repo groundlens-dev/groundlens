@@ -4,8 +4,8 @@ build-backend = "maturin"
 
 [project]
 name = "groundlens"
-version = "6.0.5"
-description = "Guardrails for LLM answers: checks an answer against its sources without a model, decides PASS, REVIEW or FAIL under your policy, and keeps a signed record."
+version = "7.0.0"
+description = "Deterministic verification engine for AI-generated answers. Check figures and structured fields against sources, apply a policy and keep signed records."
 readme = "../README.md"
 license = "Apache-2.0"
 requires-python = ">=3.10"

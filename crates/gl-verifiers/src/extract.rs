@@ -28,7 +28,7 @@ pub fn extract_claims_with(answer: &str, locale_name: &str, units: bool) -> Vec<
     };
     // Formatting instructions echoed by summary generators are not source facts.
     static HEADER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-        regex::Regex::new(r"(?i)^\s*(?:here(?:'s| is) (?:a |the )?)?(?:summary (?:within|in|under) [0-9]+ words|[0-9]+[- ]word summary(?: of the article)?)\s*:").unwrap()
+        regex::Regex::new(r"(?i)^\s*(?:here(?:'s| is) (?:a |the )?)?(?:summary(?: of the (?:news )?article)? (?:within|in|under) [0-9]+ words|[0-9]+[- ]word summary(?: of the article)?)\s*:").unwrap()
     });
     let prefix = HEADER.find(answer).map_or(0, |m| m.end());
     for q in quantities {
@@ -338,4 +338,12 @@ mod tests {
             claims.iter().filter(|c| c.kind == ClaimKind::Statement).map(|c| c.text.as_str()).collect();
         assert_eq!(statements, vec!["Revenue grew.", "The margin held steady."]);
     }
+}
+
+#[test]
+fn summary_budget_only_skips_a_leading_header() {
+    let count =
+        |s| extract_claims(s, "en").into_iter().filter(|c| c.attributes.contains_key("canonical")).count();
+    assert_eq!(count("Here is a summary of the news article within 91 words:\n\nRevenue was 120 EUR."), 1);
+    assert_eq!(count("The summary of the news article within 91 words: revenue was 120 EUR."), 2);
 }

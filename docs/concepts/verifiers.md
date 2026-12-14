@@ -13,6 +13,8 @@ reproducible enough to decide on.
 
 | Id | Kind | What it checks | Determinism | Needs a model |
 | --- | --- | --- | --- | --- |
+| `groundlens.datetime` | exact | Calendar dates and weekday opening hours under the [field policy](../design/field-verifiers.md). | Exact | No |
+| `groundlens.structured` | exact | Selected JSON fields, scoped attributes and unresolved text in record-based answers. | Exact | No |
 | `groundlens.numeric` | exact | Numbers, currencies, percentages and physical units, compared as quantities in base units, with locale-aware parsing. | Exact | No |
 | `groundlens.scope` | exact | Where each figure comes from: fails a figure found only in passages outside the request's scope (another company, contract or version). Runs when the request states a scope. See [Scope and provenance](scope.md). | Exact | No |
 | `groundlens.intent` | symbolic | Whether the answer's figure is the kind and unit the question asked for: a percentage when a percentage was asked, an amount in euros when euros were asked. Runs when the request has a question. | Exact | No |

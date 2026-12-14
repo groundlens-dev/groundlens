@@ -1,8 +1,19 @@
-# Deterministic field checks before Jev
+# Checking structured records
+
+## Upgrading from 6.x
+
+Install `groundlens==7.0.0`. Keep your existing policy for numeric workflows.
+Select `policy="groundlens_fields_v1"` in Python or set Rust
+`VerifyRequest.policy_yaml` to `"groundlens_fields_v1"`. The policy is embedded
+in both distributions. No model or extra dependencies are needed.
+
+Replay representative traffic before rollout. Even with the default policy,
+numeric boundaries and summary headers can change decisions. Old signatures
+remain verifiable. New records include the new engine version in their hashes.
+Rust callers that depend on the length of the public `BUILTIN` array must
+allow three entries. Prefer lookup by name.
 
 ## Field policy 1.4.0
-
-Pass the contents of policies/groundlens_fields_v1.yaml as VerifyRequest.policy_yaml. The engine default remains unchanged. The field checks are local and require no additional crates or model calls.
 
 Both decision lists (any_contradiction_from and unsupported_from) must explicitly name the channel. The check runs when a source looks like a JSON object. Provide one well-formed record per source with unique keys. Use scope and matching provenance to select a single entity. Multiple unrelated tickets or invoices should be verified separately. Plain text does not activate field coverage. A default PASS must never be treated as a field-coverage receipt.
 
@@ -70,7 +81,7 @@ The archive contains 2,700 answers for 450 sources, including 900 structured des
 
 Parsing changes affect the default path. They cover tight numeric ranges, a narrow summary header pattern, COVID-19 and Unicode-safe scale matching. Investigate the 25 net additional annotated passes before shipping those changes. The field policy reverses 161 original annotated passes but also introduces 21 new ones. A PASS still leaves unrelated assertions unchecked.
 
-## Candidate routing rule
+## Historical routing simulation
 
 Only hold an answer for correction when an explicit field contradiction exists. Forward everything else to Jev, including local passes. This rule is evaluated offline and is separate from the policy decision.
 
@@ -83,7 +94,7 @@ All holds were in Data2txt (108/900, 26/150 respectively). Of 108, 65 previously
 
 ## Reproduce
 
-Use the original pilot.zip with local.json, jev.json and manifest.json alongside source_info.jsonl and response.jsonl. Run from the repository root with Python 3.10+ and Rust.
+Use the two public RAGTruth files `source_info.jsonl` and `response.jsonl`. The current engine reproduces the [7.0 results](https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md). An optional original `pilot.zip` adds historical decisions. Run from the repository root with Python 3.10+ and Rust.
 
 ```sh
 cargo test --locked --workspace

@@ -1,5 +1,7 @@
 # Benchmark
 
+For version 7 see [Benchmarks and limitations](BENCHMARKS.md). This page preserves the 6.0.5 baseline.
+
 What GroundLens 6.0.5 does to the share of wrong answers that reach a user, measured on six
 sets of real answers. Every number here comes from one run of the released package
 (`pip install groundlens==6.0.5`), default policy, no LLM judge.
