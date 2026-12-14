@@ -35,13 +35,13 @@ def build_server() -> "MCPServer":
         "groundlens",
         title="GroundLens",
         description=(
-            "Guardrails for LLM answers. Checks an LLM answer against its sources without a "
+            "Deterministic verification engine. Checks answers against sources without a "
             "model, decides PASS, REVIEW or FAIL under a policy, and keeps a signed record."
         ),
         version=__version__,
         website_url="https://groundlens.dev",
         instructions=(
-            "GroundLens: guardrails for LLM answers. Before you send an answer written from "
+            "GroundLens provides deterministic guardrails for LLM answers. Before you send an answer written from "
             "documents, call verify_answer with the answer and the passages it came from. It "
             "checks every figure (amounts, rates, percentages, dates, units, and figures the "
             "answer computed) against the passages without a model, and returns PASS, REVIEW "

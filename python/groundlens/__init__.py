@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-"""GroundLens: guardrails for LLM answers.
+"""GroundLens — Deterministic Verification Engine.
 
     >>> from groundlens import verify
     >>> record = verify(answer, evidence=[("policy.pdf#p3", passage)])

@@ -2,22 +2,30 @@
 
 <div align="center">
 
-![GroundLens: the answer and its passages go through GroundLens first, then an LLM judge, then human review. A policy decides, and every check leaves a signed record.](https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/groundlens_diagram.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/groundlens-light.png">
+  <img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/groundlens_header.png" alt="GroundLens" width="640">
+</picture>
 
-# Guardrails for AI-generated answers
+# Deterministic Verification Engine
 
-<br>
-
-[![PyPI](https://img.shields.io/pypi/v/groundlens?color=1a4fd6)](https://pypi.org/project/groundlens/)
+[![PyPI](https://img.shields.io/pypi/v/groundlens?color=226592)](https://pypi.org/project/groundlens/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/groundlens-dev/groundlens/badge)](https://scorecard.dev/viewer/?uri=github.com/groundlens-dev/groundlens)
 [![SLSA](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
 
 <br>
 
-<p align="center"><b>GroundLens is a deterministic verification engine.</b></p>
-<p align="center">Check figures, dates and structured fields against source records. Apply your policy and keep signed evidence for AI assurance and governance.</p>
-<p align="center"><a href="#verify-a-record">Try a ticket</a> · <a href="https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md">7.0 evaluation</a> · <a href="#measured-on">Earlier measurements</a></p>
+<p align="center"><b>Guardrails for AI-generated answers</b></p>
+<p align="center">Check figures, dates and structured fields against sources. Apply your policy and keep signed evidence for AI assurance and governance.</p>
+
+<table align="center">
+  <tr><th>77%</th><th>10.6 ms</th><th>0 tokens</th></tr>
+  <tr><td>Incorrect answers flagged</td><td>Median latency</td><td>LLM usage per check</td></tr>
+</table>
+<p align="center"><sub><a href="#measured-on">FinQA · GroundLens 6.0.5</a> · 189 answers · 17 of 22 incorrect answers flagged for review or rejected. Verification only.</sub></p>
+
+<p align="center"><a href="#verify-a-record">Try a ticket</a> · <a href="https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md">7.0 evaluation</a></p>
 
 <table>
   <tr>
@@ -465,6 +473,6 @@ You can contact the developer at javier@groundlens.dev
 
 <div align="center">
 
-<sub>Copyright Groundlens 2026</sub>
+<sub>Copyright GroundLens 2026</sub>
 
 </div>

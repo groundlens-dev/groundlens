@@ -7,6 +7,8 @@ identical in the git tag and on PyPI.
 
 ## [Unreleased]
 
+- Updated the GroundLens identity across the package, documentation and Claude plugin.
+
 ## [7.0.0]
 
 ### Migration
