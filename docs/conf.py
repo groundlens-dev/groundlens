@@ -120,12 +120,12 @@ html_theme_options = {
         },
     ],
     "light_css_variables": {
-        "color-brand-primary": "#1a4fd6",
-        "color-brand-content": "#1a4fd6",
+        "color-brand-primary": "#226592",
+        "color-brand-content": "#226592",
     },
     "dark_css_variables": {
-        "color-brand-primary": "#6f9bff",
-        "color-brand-content": "#6f9bff",
+        "color-brand-primary": "#98D6F5",
+        "color-brand-content": "#98D6F5",
     },
 }
 

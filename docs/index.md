@@ -4,9 +4,11 @@
 :width: 640px
 ```
 
-# Guardrails for AI-generated answers
+# Deterministic Verification Engine
 
-GroundLens is a deterministic verification engine. It checks figures and selected
+**Guardrails for AI-generated answers**
+
+GroundLens checks figures and selected
 fields against sources and returns PASS, REVIEW or FAIL under your policy.
 For AI assurance and governance, each signed record preserves the evidence,
 policy hash and decision for offline inspection.

@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.groundlens-dev/groundlens",
   "title": "GroundLens",
-  "description": "Guardrails for LLM answers: exact checks against sources, PASS/REVIEW/FAIL, signed records.",
+  "description": "Deterministic verification engine for AI answers. PASS, REVIEW or FAIL with signed evidence.",
   "repository": {
     "url": "https://github.com/groundlens-dev/groundlens",
     "source": "github"
