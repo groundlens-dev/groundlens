@@ -100,9 +100,9 @@ for answer in (
 
 <br><br>
 
-<a href="https://cursor.com/en/install-mcp?name=groundlens&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19"><img src="https://cursor.com/deeplink/mcp-install-dark.svg" height="32" alt="Add GroundLens to Cursor"></a>&nbsp;
-<a href="https://vscode.dev/redirect/mcp/install?name=groundlens&amp;config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D"><img src="https://img.shields.io/badge/VS_Code-Install_GroundLens-0098FF?style=for-the-badge&amp;logo=visualstudiocode&amp;logoColor=white" height="32" alt="Install GroundLens in VS Code"></a>&nbsp;
-<a href="#mcp"><img src="https://img.shields.io/badge/Claude_Code-Add_the_plugin-D97757?style=for-the-badge&amp;logo=claude&amp;logoColor=white" height="32" alt="Add the GroundLens plugin to Claude Code"></a>
+<a href="https://cursor.com/en/install-mcp?name=groundlens&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-cursor.svg" width="184" height="36" alt="Add GroundLens to Cursor"></a>&nbsp;
+<a href="https://vscode.dev/redirect/mcp/install?name=groundlens&amp;config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-vscode.svg" width="184" height="36" alt="Install GroundLens in VS Code"></a>&nbsp;
+<a href="#mcp"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-claude-code.svg" width="184" height="36" alt="GroundLens setup instructions for Claude Code"></a>
 
 <br>
 
@@ -231,8 +231,8 @@ Your assistant checks its own draft before it answers. Three read-only tools ove
 
 [Browse the tool schemas on Glama](https://glama.ai/mcp/servers/groundlens-dev/groundlens) to see which inputs each check accepts before installing the server.
 
-[![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=groundlens&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19)
-[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_GroundLens-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=groundlens&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D)
+[![Add to Cursor](https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-cursor.svg)](https://cursor.com/en/install-mcp?name=groundlens&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19)
+[![Install in VS Code](https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-vscode.svg)](https://vscode.dev/redirect/mcp/install?name=groundlens&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D)
 
 In GroundLens 7, call `verify_answer` with `policy="groundlens_fields_v1"`
 for scoped JSON records. Check `has_support` and individual evidence entries

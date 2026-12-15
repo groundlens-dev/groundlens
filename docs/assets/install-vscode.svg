@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="36" viewBox="0 0 184 36" role="img" aria-label="Install GroundLens in VS Code">
+  <rect x=".5" y=".5" width="183" height="35" rx="8" fill="#101D2A" stroke="#41637A"/>
+  <g fill="none" stroke="#98D6F5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="19" cy="18" r="8.5"/>
+    <path d="M15 18h8m-4-4v8"/>
+  </g>
+  <text x="39" y="23" fill="#FFFFFF" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="bold">Add to VS Code</text>
+</svg>
