@@ -206,6 +206,8 @@ Spans and metrics go through the providers your application already configured: 
 
 Your assistant checks its own draft before it answers. Three read-only tools over stdio: `verify_answer`, `verify_run`, `verify_records`. Needs [uv](https://docs.astral.sh/uv/).
 
+[Browse the tool schemas on Glama](https://glama.ai/mcp/servers/groundlens-dev/groundlens) to see which inputs each check accepts before installing the server.
+
 [![Add to Cursor](https://cursor.com/deeplink/mcp-install-dark.svg)](https://cursor.com/en/install-mcp?name=groundlens&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19)
 [![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_GroundLens-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect/mcp/install?name=groundlens&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D)
 
