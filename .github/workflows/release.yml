@@ -43,6 +43,25 @@ jobs:
           rs=$(grep -m1 '^version' Cargo.toml | sed 's/.*"\(.*\)"/\1/')
           echo "tag=$tag pyproject=$py cargo=$rs"
           test "$tag" = "$py" && test "$tag" = "$rs"
+      # slsa-verifier needs a version tag. Check its target before builds
+      # start. Review the tag and commit together on generator upgrades.
+      - name: Check the SLSA generator tag against the reviewed commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo=slsa-framework/slsa-github-generator
+          version=v2.1.0
+          expected=f7dd8c54c2067bafc12ca7a55595d5ee9b75204a
+          workflow="$repo/.github/workflows/generator_generic_slsa3.yml@$version"
+          grep -Fxq "    uses: $workflow" .github/workflows/release.yml || {
+            echo "::error::Review the SLSA workflow reference and update its expected commit."
+            exit 1
+          }
+          actual=$(git ls-remote --exit-code --refs "https://github.com/$repo.git" "refs/tags/$version" | cut -f1)
+          if [[ "$actual" != "$expected" ]]; then
+            echo "::error::Unexpected SLSA generator tag target. Review upstream before releasing."
+            exit 1
+          fi
 
   wheels:
     needs: check-version
