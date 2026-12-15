@@ -16,7 +16,6 @@
 
 <br>
 
-<p align="center"><b>Guardrails for AI-generated answers</b></p>
 <p align="center">Check figures, dates and structured fields against sources. Apply your policy and keep signed evidence for AI assurance and governance.</p>
 
 <table align="center">
@@ -25,7 +24,9 @@
 </table>
 <p align="center"><sub><a href="#measured-on">FinQA · GroundLens 6.0.5</a> · 189 answers · 17 of 22 incorrect answers flagged for review or rejected. Verification only.</sub></p>
 
-<p align="center"><a href="#verify-a-record">Try a ticket</a> · <a href="https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md">7.0 evaluation</a></p>
+</div>
+
+<br>
 
 <table>
   <tr>
@@ -50,9 +51,31 @@
   </tr>
 </table>
 
-
 <br>
 
+## Quick start
+
+```bash
+pip install groundlens
+```
+
+```python
+from groundlens import verify
+
+source = ['{"status":"Open"}']
+for answer in (
+    "Status: Open.",
+    "Status: Closed.",
+    "Status: Open and payment has been authorized.",
+):
+    record = verify(answer, source, policy="groundlens_fields_v1")
+    record.verify()  # Check the signature and hashes offline.
+    print(record.decision, record.has_support, record.reasons)
+```
+
+<div align="center">
+
+<br>
 
 <p align="center"><sub>Works with</sub><br><br>
 
