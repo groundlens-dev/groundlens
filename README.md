@@ -10,9 +10,10 @@
 # Deterministic Verification Engine
 
 [![PyPI](https://img.shields.io/pypi/v/groundlens?color=226592)](https://pypi.org/project/groundlens/)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![GroundLens MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/groundlens-dev/groundlens/badges/score.svg)](https://glama.ai/mcp/servers/groundlens-dev/groundlens)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/groundlens-dev/groundlens/badge)](https://scorecard.dev/viewer/?uri=github.com/groundlens-dev/groundlens)
 [![SLSA](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 <br>
 
