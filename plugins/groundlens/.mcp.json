@@ -4,7 +4,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "groundlens[mcp]==7.0.0",
+        "groundlens[mcp]==7.0.1",
         "groundlens",
         "mcp"
       ]
