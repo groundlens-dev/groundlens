@@ -87,7 +87,7 @@ golden hash. Existing signed records retain their original bytes and signatures.
   what to do on PASS, FAIL and REVIEW. Documentation only; no release needed.
 - **README:** OpenClaw in the "Works with" row and its own section, with the
   ClawHub install command and the MCP alternative.
-- **`BENCHMARK.md`**: what 6.0.5 does to the share of wrong answers that reach
+- The [6.0.5 benchmark report](BENCHMARKS.md#605-baseline) measures how the default policy changes the share of wrong answers that reach
   a user on six sets of answers (FinQA held out and development, LLM-AggreFact,
   RAGTruth, LegalBench-RAG contracts, EU AI Act Omnibus), including the sets
   where it does not help, a cascade in front of an LLM judge and one crash found
