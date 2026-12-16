@@ -14,17 +14,54 @@ Importing this module without it raises a clear error.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Annotated, Any
 
 from groundlens.mcp import tools
 
 try:
     from mcp.server.mcpserver import MCPServer
     from mcp.types import ToolAnnotations
+    from pydantic import Field, WithJsonSchema
 except ModuleNotFoundError as e:  # pragma: no cover - exercised only without the extra
     raise ModuleNotFoundError(
         "the GroundLens MCP server needs the MCP SDK. Install it with: pip install 'groundlens[mcp]'"
     ) from e
+
+
+# Describe the wire formats without changing the existing normalization in
+# tools._sources. An empty items schema leaves form clients without an editor.
+_PROVENANCE = {"type": "object", "additionalProperties": {"type": "string"}}
+_SOURCE = Annotated[
+    Any,
+    WithJsonSchema(
+        {
+            "anyOf": [
+                {"type": "string", "title": "Passage text"},
+                {
+                    "type": "object",
+                    "title": "Source record",
+                    "properties": {
+                        "id": {"type": "string"},
+                        "text": {"type": "string"},
+                        "provenance": _PROVENANCE,
+                    },
+                    "required": ["text"],
+                },
+                {
+                    "type": "array",
+                    "title": "ID and text with optional provenance",
+                    "prefixItems": [
+                        {"type": "string"},
+                        {"type": "string"},
+                        _PROVENANCE,
+                    ],
+                    "minItems": 2,
+                    "maxItems": 3,
+                },
+            ]
+        }
+    ),
+]
 
 
 def build_server() -> "MCPServer":
@@ -66,13 +103,35 @@ def build_server() -> "MCPServer":
 
     @server.tool(name="verify_answer", title="Verify an answer", annotations=_hints("Verify an answer"))
     def verify_answer(
-        answer: str,
-        sources: list[Any],
-        question: str | None = None,
-        locale: str = "und",
-        policy: str | None = None,
-        scope: dict[str, str] | None = None,
-        risk_class: str | None = None,
+        answer: Annotated[str, Field(description="Draft answer to verify.")],
+        sources: Annotated[
+            list[_SOURCE],
+            Field(
+                description="Add one passage per item as text, a source record or an ID and text pair."
+            ),
+        ],
+        question: Annotated[
+            str | None,
+            Field(description="Original user question. Never counted as evidence."),
+        ] = None,
+        locale: Annotated[
+            str,
+            Field(description="Language tag for the input. Leave und for unspecified."),
+        ] = "und",
+        policy: Annotated[
+            str | None,
+            Field(
+                description="Policy name, path or YAML. Use groundlens_fields_v1 for JSON records."
+            ),
+        ] = None,
+        scope: Annotated[
+            dict[str, str] | None,
+            Field(description="Required provenance values, such as the entity name."),
+        ] = None,
+        risk_class: Annotated[
+            str | None,
+            Field(description="Risk category defined by the selected policy."),
+        ] = None,
     ) -> dict[str, Any]:
         """Check an answer against the passages it was written from, before you send it.
 

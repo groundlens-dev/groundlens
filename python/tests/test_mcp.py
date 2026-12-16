@@ -187,3 +187,43 @@ def test_editor_install_links_start_the_same_mcp_server():
             if host.startswith("cursor"):
                 config = base64.b64decode(config).decode()
             assert json.loads(config) == {"command": "uvx", "args": ["--from", "groundlens[mcp]", "groundlens", "mcp"]}
+
+
+def test_verify_answer_exposes_editable_source_formats():
+    pytest.importorskip("mcp")
+    import asyncio
+
+    from groundlens.mcp.server import build_server
+
+    registered = asyncio.run(build_server().list_tools())
+    schema = next(tool.input_schema for tool in registered if tool.name == "verify_answer")
+    assert set(schema["required"]) == {"answer", "sources"}
+    assert all(field.get("description") for field in schema["properties"].values())
+    formats = schema["properties"]["sources"]["items"]["anyOf"]
+    assert formats[0]["type"] == "string"
+    assert {item["type"] for item in formats} == {"string", "object", "array"}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "The invoice total is 120 EUR.",
+        ["inv", "The invoice total is 120 EUR."],
+        ["inv", "The invoice total is 120 EUR.", {"entity": "ACME"}],
+        {"id": "inv", "text": "The invoice total is 120 EUR.", "provenance": {"entity": "ACME"}},
+    ],
+)
+def test_invoice_without_question_via_mcp(source):
+    pytest.importorskip("mcp")
+    import asyncio
+
+    from groundlens.mcp.server import build_server
+
+    async def verify():
+        server = build_server()
+        for amount, expected in [(150, "FAIL"), (120, "PASS")]:
+            args = {"answer": f"The invoice total is {amount} EUR.", "sources": [source]}
+            result = await server.call_tool("verify_answer", args)
+            assert result.structured_content["decision"] == expected
+
+    asyncio.run(verify())
