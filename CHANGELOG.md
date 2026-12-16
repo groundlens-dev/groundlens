@@ -7,14 +7,26 @@ identical in the git tag and on PyPI.
 
 ## [Unreleased]
 
+## [7.0.1]
+
+### Fixed
+
+- Describe the source formats accepted by the MCP tool `verify_answer` so form
+  clients can offer an editor for each passage. Plain text appears first.
+  Source records and ID/text pairs with optional provenance remain supported.
+- Document all seven arguments in the input schema. Only `answer` and `sources`
+  are required. Verification policies and signed record formats are unchanged.
+
+## [7.0.0]
+
+### Integrations
+
 - Expose positive support through MCP, OpenTelemetry and Langfuse. Add evidence
   rationales to MCP and a Grafana panel splitting PASS by supporting evidence.
 - Include the policy on reason metrics so Grafana filters match the emitted labels.
 - Update the Claude Code and OpenClaw skill, Cursor and VS Code examples and review guidance.
 
 - Updated the GroundLens identity across the package, documentation and Claude plugin.
-
-## [7.0.0]
 
 ### Migration
 
