@@ -7,12 +7,12 @@
     "url": "https://github.com/groundlens-dev/groundlens",
     "source": "github"
   },
-  "version": "7.0.1",
+  "version": "7.1.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "groundlens",
-      "version": "7.0.1",
+      "version": "7.1.0",
       "transport": {
         "type": "stdio"
       },

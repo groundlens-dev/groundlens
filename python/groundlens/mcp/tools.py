@@ -17,6 +17,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from groundlens import Record, RunRecord, verify, verify_run
+from groundlens.batch import validate_policy as validate_policy, verify_batch as _batch
 
 RUN_SCHEMA = "groundlens.run-record/1"
 
@@ -64,6 +65,17 @@ def verify_answer(
     record = verify(
         answer, _sources(sources), question=question, locale=locale, policy=policy, scope=scope, risk_class=risk_class
     )
+    return _result(record)
+
+
+def verify_batch(items: Sequence[Mapping[str, Any]], policy: str | None = None) -> dict[str, Any]:
+    """Return one signed result per request, in input order."""
+    records = _batch(items, policy=policy)
+    counts = {d: sum(r.decision == d for r in records) for d in ("PASS", "REVIEW", "FAIL")}
+    return {"counts": counts, "results": [_result(record) for record in records]}
+
+
+def _result(record: Record) -> dict[str, Any]:
     return {
         "decision": record.decision,
         "has_support": record.has_support,

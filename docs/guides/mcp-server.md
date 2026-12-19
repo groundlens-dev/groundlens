@@ -35,6 +35,10 @@ groundlens-mcp            # runs the server over stdio
     tuples, `{"id","text","provenance"}` dicts, or bare strings. Pass `scope`
     (`{"entity": "UPS"}`) to turn on the scope check, and `risk_class` when the
     policy defines risk classes.
+* - `verify_batch`
+  - Check 1–32 drafts under one answer policy. Returns counts and ordered signed results.
+* - `validate_policy`
+  - Resolve and lint an answer policy. Returns its identity and hash or validation errors.
 * - `verify_run`
   - Gate an MCP execution trace under an execution policy. Returns the gate
     (`ALLOW` / `REVIEW` / `DENY`), any breaches, and the signed run record.
@@ -42,6 +46,38 @@ groundlens-mcp            # runs the server over stdio
   - Verify a log of records offline: every hash, every link, every signature.
     Accepts answer-record and run-record logs.
 ```
+
+## Validate a policy and verify a batch
+
+Call `validate_policy` with `{"policy":"groundlens_default_v1"}`. The policy can
+also be inline YAML. Check `valid` before using it. Resolve any entries in
+`errors` and compare the returned `policy_hash` with the hash in each result.
+This check concerns the policy definition. It cannot establish whether the
+policy is appropriate for a particular business decision.
+
+Use these arguments for `verify_batch` in the MCP Inspector.
+
+```json
+{
+  "policy": "groundlens_default_v1",
+  "items": [
+    {"answer": "Total 120 EUR", "sources": ["Total 120 EUR"]},
+    {"answer": "Total 120 EUR", "sources": ["Total 150 EUR"]},
+    {"answer": "Total 120 EUR", "sources": ["No amount given"]}
+  ]
+}
+```
+
+Expect one PASS, one FAIL and one REVIEW, in that order. Each item takes
+its own sources and optional question, locale, scope and risk_class. The
+result contains `counts` and an ordered `results` array with the same fields
+as `verify_answer`. Each record is independently signed. Do not treat
+separate signatures as a hash chain. Invalid inputs stop the call without
+returning partial decisions. Neither new tool reads policy files from disk.
+
+In Python, `verify_batch(items, policy=...)` returns a list of Record objects.
+Pass a built-in ID, inline YAML or a preloaded Policy object. The Python
+`validate_policy(text)` function returns the same dictionary as its MCP tool.
 
 ## Connecting a client
 
@@ -100,7 +136,7 @@ For Cursor and other clients using `mcpServers`, [uv](https://docs.astral.sh/uv/
 Keep `--from "groundlens[mcp]"`. Without it, `uvx groundlens-mcp` installs
 `groundlens-mcp`, an old package that only says where the server moved.
 
-Once connected, the client lists the three tools and can call them. For example,
+Once connected, the client lists the five tools and can call them. For example,
 an agent can call `verify_answer` on its own draft before returning it, and act
 on a `FAIL`.
 

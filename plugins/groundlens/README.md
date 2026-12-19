@@ -12,9 +12,10 @@ The deterministic checks run locally without a model.
 
 - **The skill** `groundlens`: tells the assistant when to check (answers with figures, dates,
   amounts or names taken from documents) and what to do with each result.
-- **The MCP server** `groundlens`: three tools, all read-only. `verify_answer` checks an
+- **The MCP server** `groundlens`: read-only tools. `verify_answer` checks an
   answer against its sources; `verify_run` checks an agent's tool calls against a policy;
-  `verify_records` checks a log of signed records.
+  `verify_records` checks a log of signed records. Servers running 7.1 or later also
+  expose `verify_batch` for several drafts and `validate_policy` for answer policies.
 
 ## Install
 

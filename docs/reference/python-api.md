@@ -16,6 +16,8 @@ installed version.
    :members: check, seal, store, judge_prompt
 
 .. autofunction:: groundlens.verify
+.. autofunction:: groundlens.verify_batch
+.. autofunction:: groundlens.validate_policy
 .. autofunction:: groundlens.verify_run
 ```
 
