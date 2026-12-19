@@ -35,6 +35,12 @@ identical in the git tag and on PyPI.
 - Describe all five MCP tools with structured output schemas and distinguish
   raw execution traces from signed logs.
 
+### Changed
+
+- Use `time` for answer and run timestamps and remove the temporary
+  cargo-deny exception for `chrono` (#407). Timestamps retain whole-second
+  UTC precision and the trailing `Z`.
+
 ## [7.0.1]
 
 ### Fixed
@@ -120,14 +126,6 @@ golden hash. Existing signed records retain their original bytes and signatures.
   RAGTruth, LegalBench-RAG contracts, EU AI Act Omnibus), including the sets
   where it does not help, a cascade in front of an LLM judge and one crash found
   on LLM-AggreFact.
-
-### Changed
-
-- **`cargo-deny` ignores RUSTSEC-2026-0543 until 2027-02-19.** `chrono`, used by
-`groundlens` and `groundlens-cli`, is unmaintained: all versions are affected and there
-is no patched release, so the check failed on every pull request. It is not a
-vulnerability. Every other advisory still fails the build. The plan is to replace
-`chrono` with `jiff` or `time` and remove the ignore (issue #407).
 
 ## [6.0.5] - 2026-10-16
 
