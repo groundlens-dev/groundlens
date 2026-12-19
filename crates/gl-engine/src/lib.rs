@@ -174,8 +174,11 @@ pub fn verify_timed(req: &VerifyRequest) -> Result<(EvidenceRecord, Timings)> {
         VerificationInput { question, answer, sources, claims, locale: req.locale.clone(), metadata, scope };
 
     let mut verifiers: Vec<Box<dyn Verifier>> = vec![Box::new(NumericVerifier::new(req.numeric.clone()))];
-    if calculations(&policy) {
-        verifiers.push(Box::new(gl_verifiers::arithmetic::Arithmetic::default()));
+    if calculations(&policy) || !policy.derived.is_empty() {
+        verifiers.push(Box::new(gl_verifiers::arithmetic::Arithmetic::configured(
+            policy.calculation_rounding,
+            policy.derived.clone(),
+        )));
     }
     for verifier in fields {
         verifiers.push(Box::new(verifier));
@@ -333,7 +336,9 @@ fn field_channels(
     sources: &[Source],
     claims: &mut Vec<gl_core::Claim>,
 ) -> Vec<gl_verifiers::structured::FieldVerifier> {
-    if calculations(policy) {
+    if calculations(policy)
+        || policy.derived.iter().any(|rule| gl_verifiers::arithmetic::capture(rule, answer).is_some())
+    {
         *claims = vec![gl_verifiers::arithmetic::claim(answer)];
         return vec![];
     }
@@ -341,13 +346,22 @@ fn field_channels(
         policy.decision.any_contradiction_from.iter().any(|v| v == id)
             && policy.decision.unsupported_from.iter().any(|v| v == id)
     };
-    gl_verifiers::structured::prepare(
+    let fields = gl_verifiers::structured::prepare(
         answer,
         sources,
         claims,
         enabled(gl_verifiers::structured::ID),
         enabled(gl_verifiers::datetime::ID),
-    )
+    );
+    for claim in claims {
+        if let Some(binding) = claim.attributes.get("path").and_then(|path| policy.field_map.get(path)) {
+            claim.attributes.insert("mapped_path".into(), binding.path.clone());
+            if binding.local_date {
+                claim.attributes.insert("local_date".into(), "true".into());
+            }
+        }
+    }
+    fields
 }
 
 /// The verification input the engine would build for a request, without

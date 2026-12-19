@@ -89,3 +89,79 @@ Otherwise abstain. A REVIEW is not evidence that the option is wrong.
 The policy requires `groundlens.arithmetic`, which treats the whole answer as
 one claim. Use the existing default policy for free text that already states
 the operands and the fields policy for named dates or opening hours.
+
+## Set a rounding contract
+
+The built-in calculation policy requires exact results. For a ledger that
+reports two decimal places, select a trusted policy before checking the answer.
+
+```python
+import json
+from groundlens import verify, validate_policy
+
+policy = """id: financial_rounding
+version: 1.0.0
+extends: groundlens_calculations_v1
+calculation_rounding: {places: 2, mode: half_up}
+"""
+assert validate_policy(policy)["valid"]
+data = json.dumps({"operation": "ratio", "left": "1", "right": "8"})
+assert verify("0.13", [data], policy=policy).decision == "PASS"
+```
+
+Choose 0–9 places. `half_up` rounds ties away from zero and `half_even`
+chooses the even last digit. The engine rounds the computed result once,
+then compares the candidate numerically. It never rounds the candidate to
+make it fit. Percentages use percentage points. For example, 3.125% becomes
+3.13% with two places and `half_up`. Temporal intervals retain their original
+precision. The separate `rounding` key applies to the numeric verifier.
+
+## Bind fields and derived statements
+
+Use a reviewed policy for each input schema. Keep policy selection, entity,
+period and units under application control. Never accept a mapping supplied
+by the answer being verified.
+
+```yaml
+id: ticket_dates
+version: 1.0.0
+extends: groundlens_fields_v1
+field_map:
+  /closed_at: {path: /request/closed_date, local_date: true}
+```
+
+The keys are GroundLens field names. Values specify JSON pointers within a
+single record. Supported keys are `/key`, `/status`, `/priority`, `/payment_status`,
+`/company`, `/currency`, `/invoice_total`, `/fixVersions`, `/created_at`, `/updated_at`,
+`/closed_at`, `/resolved_at` and `/due_date`. A mapped value must exist and
+agree with any standard aliases. Use `local_date: true` only for civil dates
+or timestamps without a zone, such as `2023-06-30T11:55:32.000`. No zone
+conversion is performed.
+
+```yaml
+id: balances
+version: 1.0.0
+extends: groundlens_calculations_v1
+derived:
+  - template: "Current assets changed by {value}%."
+    operation: percent_change
+    left: /prior/assets
+    right: /current/assets
+    rounding: {places: 2, mode: half_even}
+```
+
+A template covers the entire normalized statement with exactly one numeric
+slot. Put units in the fixed text. Leave the question unset. The two
+pointers select operands from one record. Send JSON strings for decimals
+or JSON integers for whole numbers. For dated local timestamps use
+`calendar_days` to count calendar boundaries, independent of elapsed hours.
+A derived policy uses per-rule rounding instead of `calculation_rounding`.
+A calculation-only policy sends unmatched or ambiguous statements to REVIEW.
+In a mixed policy, unmatched text follows the field checks. Include
+`groundlens.arithmetic` in both decision lists when adding rules to a field
+policy. The receipt includes the source pointers. The policy hash covers
+the bindings and rounding settings.
+
+See the [service request](https://github.com/groundlens-dev/groundlens/blob/main/examples/bindings/service.yaml)
+and [financial statement](https://github.com/groundlens-dev/groundlens/blob/main/examples/bindings/financial.yaml)
+policies. They cover specified wording only. Test paraphrases separately.

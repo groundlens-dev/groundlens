@@ -46,6 +46,9 @@
 //! error on a claim that needs a verdict, a missing required verifier and a
 //! missing required scope key all lead to `REVIEW` at least.
 
+mod bindings;
+use gl_core::bindings::{CalculationRounding, Derived, FieldBinding};
+
 use gl_core::{Determinism, EvidenceGraph, EvidenceResult, Result, VerifierInfo};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -264,6 +267,12 @@ impl RiskClasses {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Policy {
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub field_map: std::collections::BTreeMap<String, FieldBinding>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub derived: Vec<Derived>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub calculation_rounding: Option<CalculationRounding>,
     pub id: String,
     pub version: String,
     /// The shipped baseline this policy was written on top of. Kept in the
@@ -400,6 +409,7 @@ impl Policy {
     /// Static checks a policy must pass before it can be loaded.
     pub fn lint(&self, known: &[VerifierInfo]) -> Vec<String> {
         let mut problems = Vec::new();
+        self.lint_bindings(&mut problems);
         if let Some(rule) = &self.rounding {
             if !ROUNDING_RULES.contains(&rule.as_str()) {
                 problems.push(format!("rounding: unknown rule {rule:?}; use {}", ROUNDING_RULES.join(", ")));

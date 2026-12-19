@@ -27,6 +27,8 @@ that each answer was checked, how, and under which rule.
 
 - [Verify a calculated result](guides/calculations.md) from two trusted
   operands or check elapsed months, days, hours and minutes.
+- [Set decimal rounding and bind fields](guides/calculations.md#set-a-rounding-contract)
+  to check a statement against one JSON record.
 - [Validate an answer policy and check a batch](guides/mcp-server.md#validate-a-policy-and-verify-a-batch)
   in Python or MCP. Each draft gets its own signed record.
 

@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 Javier Marín <javier@jmarin.info>
+# SPDX-License-Identifier: Apache-2.0
+id: service_requests
+version: 1.0.0
+extends: groundlens_fields_v1
+field_map:
+  /created_at: {path: /created_date, local_date: true}
+  /closed_at: {path: /closed_date, local_date: true}
+derived:
+  - template: "The request closed {value} calendar days after it was created."
+    operation: calendar_days
+    left: /created_date
+    right: /closed_date
+decision:
+  any_contradiction_from: [groundlens.arithmetic, groundlens.datetime, groundlens.structured, groundlens.numeric, groundlens.scope, groundlens.rules.*]
+  unsupported_from: [groundlens.arithmetic, groundlens.datetime, groundlens.structured, groundlens.numeric, groundlens.scope, groundlens.intent]

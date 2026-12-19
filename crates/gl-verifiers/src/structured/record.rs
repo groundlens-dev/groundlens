@@ -128,6 +128,13 @@ pub(super) fn compare(
     {
         return (Result::Unsupported, "select a single business in scope".into(), receipt);
     }
+    let mapped = claim.attributes.get("mapped_path").map(String::as_str);
+    if let Some(ptr) = mapped {
+        receipt.notes.push(format!("mapped from {ptr}"));
+        if records.len() != 1 || records[0].1.pointer(ptr).is_none() {
+            return (Result::Unsupported, format!("need one record with {ptr}"), receipt);
+        }
+    }
     let mut matched = None;
     if records.len() > 1 && matches!(path, "/company" | "/invoice_total" | "/currency") {
         return (Result::Unsupported, "select a single invoice in scope".into(), receipt);
@@ -148,9 +155,17 @@ pub(super) fn compare(
             }
             entity = Some(key);
         }
-        for pointer in std::iter::once(path).chain(aliases(path).iter().copied()) {
+        for pointer in mapped.into_iter().chain(std::iter::once(path)).chain(aliases(path).iter().copied()) {
             let Some(mut value) = json.pointer(pointer) else { continue };
             let mut actual = pointer.to_string();
+            let projected;
+            if Some(pointer) == mapped && claim.attributes.contains_key("local_date") {
+                let Some(day) = value.as_str().and_then(crate::datetime::local_date) else {
+                    return (Result::Unsupported, format!("invalid local date at {pointer}"), receipt);
+                };
+                projected = Value::String(day);
+                value = &projected;
+            }
             if matches!(path, "/status" | "/priority") && value.is_object() {
                 value = &value["name"];
                 actual.push_str("/name");

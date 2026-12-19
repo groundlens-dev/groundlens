@@ -20,6 +20,7 @@
 //! This crate performs no I/O and opens no network connection. That is
 //! enforced by its dependency list, not by convention.
 
+pub mod bindings;
 pub mod canonical;
 pub mod determinism;
 pub mod error;
