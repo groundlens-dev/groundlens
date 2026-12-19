@@ -18,12 +18,11 @@
 
 <br>
 
-<p align="center">Check figures, calculations, dates and structured fields against sources. Apply your policy and keep signed evidence for AI assurance and governance.</p>
+<p align="center">Check figures, calculations, dates and structured fields against sources. No second LLM. </br> Apply your policy and keep signed evidence for AI assurance and governance.</p>
 
-<table align="center">
-  <tr><th><a href="#measured-on" title="FinQA baseline · GroundLens 6.0.5">77%</a></th><th>10.6 ms</th><th>0 tokens</th></tr>
-  <tr><td>Incorrect answers flagged</td><td>Median latency</td><td>LLM usage per check</td></tr>
-</table>
+
+<br>
+
 <p align="center">
   <a href="https://groundlens.dev/playground/"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/open-playground.svg" width="232" height="52" alt="Open Playground"></a>&nbsp;
   <a href="https://groundlens.dev/assessment/"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/run-assessment.svg" width="232" height="52" alt="Run an assessment"></a>
