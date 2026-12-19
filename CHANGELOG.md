@@ -7,6 +7,20 @@ identical in the git tag and on PyPI.
 
 ## [Unreleased]
 
+## [7.1.0]
+
+### Added
+
+- Check one calculated amount or elapsed interval with the opt-in
+  `groundlens_calculations_v1` policy. The signed evidence identifies the
+  source and the operation. Existing policies keep their behavior.
+- Verify up to 32 independent answers under one policy with `verify_batch`
+  in Python and MCP. Each answer has its own evidence and signed record.
+- Check an answer policy before use with `validate_policy` in Python and MCP.
+  Report validation errors or the resolved policy identity and hash.
+- Describe all five MCP tools with structured output schemas and distinguish
+  raw execution traces from signed logs.
+
 ## [7.0.1]
 
 ### Fixed
@@ -87,7 +101,7 @@ golden hash. Existing signed records retain their original bytes and signatures.
   what to do on PASS, FAIL and REVIEW. Documentation only; no release needed.
 - **README:** OpenClaw in the "Works with" row and its own section, with the
   ClawHub install command and the MCP alternative.
-- The [6.0.5 benchmark report](BENCHMARKS.md#605-baseline) measures how the default policy changes the share of wrong answers that reach
+- The [6.0.5 benchmark report](https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md#605-baseline) measures how the default policy changes the share of wrong answers that reach
   a user on six sets of answers (FinQA held out and development, LLM-AggreFact,
   RAGTruth, LegalBench-RAG contracts, EU AI Act Omnibus), including the sets
   where it does not help, a cascade in front of an LLM judge and one crash found

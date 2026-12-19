@@ -24,8 +24,9 @@ from groundlens.record import Record
 from groundlens.run import RunRecord, verify_run
 from groundlens.verifier import Verifier
 from groundlens.verify import verify
+from groundlens.batch import validate_policy, verify_batch
 
-__version__ = "7.0.1"
+__version__ = "7.1.0"
 ENGINE_VERSION = _engine_version()
 
 __all__ = [
@@ -41,6 +42,8 @@ __all__ = [
     "observe",
     "signers",
     "sinks",
+    "validate_policy",
     "verify",
+    "verify_batch",
     "verify_run",
 ]

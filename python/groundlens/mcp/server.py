@@ -16,12 +16,14 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
+from groundlens.batch import MAX_BATCH
 from groundlens.mcp import tools
 
 try:
     from mcp.server.mcpserver import MCPServer
     from mcp.types import ToolAnnotations
-    from pydantic import Field, WithJsonSchema
+    from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema
+    from typing_extensions import TypedDict
 except ModuleNotFoundError as e:  # pragma: no cover - exercised only without the extra
     raise ModuleNotFoundError(
         "the GroundLens MCP server needs the MCP SDK. Install it with: pip install 'groundlens[mcp]'"
@@ -64,8 +66,61 @@ _SOURCE = Annotated[
 ]
 
 
+class BatchItem(BaseModel):
+    """One independent draft and its own evidence."""
+    model_config = ConfigDict(extra="forbid")
+    answer: str = Field(min_length=1, description="One proposed answer, for example 'Total 120 EUR'.")
+    sources: list[_SOURCE] = Field(min_length=1, description="Passages for this draft only, as text, records or ID/text pairs.")
+    question: str | None = Field(default=None, description="Original question. Never evidence.")
+    locale: str = Field(default="und", description="Number locale such as en or es. The default is unspecified.")
+    scope: dict[str, str] | None = Field(default=None, description="Provenance values required in the source.")
+    risk_class: str | None = Field(default=None, description="Risk category declared by the shared policy.")
+
+
+class AnswerResult(TypedDict):
+    decision: str
+    has_support: bool
+    policy_id: str
+    policy_hash: str
+    content_hash: str
+    record_hash: str
+    report: str
+    regulatory_mapping: list[Any]
+    reasons: list[str]
+    evidence: list[dict[str, Any]]
+    record: dict[str, Any]
+
+
+class BatchResult(TypedDict):
+    counts: dict[str, int]
+    results: list[AnswerResult]
+
+
+class PolicyResult(TypedDict):
+    valid: bool
+    errors: list[str]
+    policy_id: str | None
+    version: str | None
+    policy_hash: str | None
+
+
+class RunResult(TypedDict):
+    gate: str
+    breaches: list[Any]
+    run_id: str
+    policy_hash: str | None
+    record_hash: str
+    record: dict[str, Any]
+
+
+class LogResult(TypedDict):
+    ok: bool
+    verified: int
+    kind: str
+
+
 def build_server() -> "MCPServer":
-    """Build the MCP server with the three verification tools registered."""
+    """Build the MCP server with the five verification tools registered."""
     from groundlens import __version__
 
     server = MCPServer(
@@ -85,11 +140,12 @@ def build_server() -> "MCPServer":
             "Inspect evidence for each material claim. has_support means at least one supported "
             "claim, even on REVIEW or FAIL. On REVIEW request missing evidence or human review. "
             "On FAIL correct the cited discrepancy and recheck. Tool errors are not verdicts. "
-            "verify_records checks signatures offline. verify_run checks execution traces."
+            "Use verify_batch for independent drafts under one policy. Preflight an answer policy with "
+            "validate_policy. verify_records checks signatures offline. verify_run checks execution traces."
         ),
     )
 
-    # The three tools only read their arguments and return a result: they write nothing, call
+    # The tools only read their arguments and return a result: they write nothing, call
     # no network and give the same output for the same input. Clients and directories read
     # these hints to decide whether to ask the user before a call.
     def _hints(title: str) -> ToolAnnotations:
@@ -132,39 +188,64 @@ def build_server() -> "MCPServer":
             str | None,
             Field(description="Risk category defined by the selected policy."),
         ] = None,
-    ) -> dict[str, Any]:
-        """Check an answer against the passages it was written from, before you send it.
+    ) -> AnswerResult:
+        """Check one draft against its source passages before sending it.
 
-        Returns a signed decision, has_support and evidence with reasons. A PASS
-        may have no supporting evidence. Inspect individual claims before relying on them.
-
-        sources: (id, text) pairs, {"id","text","provenance"} dicts, or bare strings.
-        policy: a built-in name, path or YAML. For JSON records use
-            "groundlens_fields_v1". The default checks numeric claims.
-        scope: what the request is about, e.g. {"entity": "UPS"}; a figure taken
-        from a source whose provenance is another entity fails.
-        risk_class: the request's risk class, when the policy defines them.
-        Returns the decision (PASS/REVIEW/FAIL), the evidence, the regulatory
-        mapping and the record with its content hash.
+        Example: answer "Total 150 EUR" with sources ["Total 120 EUR"] yields FAIL.
+        Returns a signed PASS, REVIEW or FAIL with reasons and per-claim evidence.
+        PASS may lack support. Inspect evidence even when has_support is true.
+        For several independent drafts under one policy, use verify_batch.
         """
         return tools.verify_answer(
             answer, sources, question=question, locale=locale, policy=policy, scope=scope, risk_class=risk_class
         )
 
-    @server.tool(name="verify_run", title="Verify an agent run", annotations=_hints("Verify an agent run"))
-    def verify_run(
-        trace: str,
-        policy: str,
-        run_id: str,
-        system: str,
-        system_version: str | None = None,
-        started_at: str | None = None,
-    ) -> dict[str, Any]:
-        """Verify an MCP execution trace under an execution policy and return the run record.
+    @server.tool(name="verify_batch", title="Verify multiple answers", annotations=_hints("Verify multiple answers"))
+    def verify_batch(
+        items: Annotated[list[BatchItem], Field(
+            min_length=1, max_length=MAX_BATCH,
+            description="One to 32 independent drafts. Each requires answer and its own non-empty sources.",
+        )],
+        policy: Annotated[str | None, Field(
+            description="One built-in answer policy ID or inline YAML for all items. Defaults to groundlens_default_v1."
+        )] = None,
+    ) -> BatchResult:
+        """Check multiple drafts in one call under a common answer policy.
 
-        trace: the MCP session as JSON-RPC messages (JSON Lines).
-        policy: the execution policy, as YAML/JSON text or a path.
-        Returns the gate (ALLOW/REVIEW/DENY), any breaches, and the signed run record.
+        Example items: [{"answer":"120 EUR","sources":["120 EUR"]}].
+        Returns counts and one signed result per item in input order. Inspect each
+        result's evidence. Invalid input stops the batch without partial results.
+        Use verify_records for an existing signed log.
+        """
+        return tools.verify_batch([item.model_dump() for item in items], policy)
+
+    @server.tool(name="validate_policy", title="Validate an answer policy", annotations=_hints("Validate an answer policy"))
+    def validate_policy(
+        policy: Annotated[str, Field(
+            description="Built-in answer policy ID such as groundlens_default_v1, or inline YAML. Paths are not read."
+        )],
+    ) -> PolicyResult:
+        """Check an answer policy before using verify_answer or verify_batch.
+
+        Resolves inheritance and checks the schema and verifier references.
+        Returns valid, errors, and the resolved ID, version and hash on success.
+        Does not check a draft or validate execution policies for verify_run.
+        """
+        return tools.validate_policy(policy)
+
+    @server.tool(name="verify_run", title="Evaluate an MCP trace", annotations=_hints("Evaluate an MCP trace"))
+    def verify_run(
+        trace: Annotated[str, Field(description="Raw MCP JSON-RPC messages, one per line, in execution order.")],
+        policy: Annotated[str, Field(description="Execution policy as YAML, JSON or a local path.")],
+        run_id: Annotated[str, Field(description="Stable identifier for this execution, e.g. run-42.")],
+        system: Annotated[str, Field(description="Name of the deployed agent or system.")],
+        system_version: Annotated[str | None, Field(description="Deployed system version, if known.")] = None,
+        started_at: Annotated[str | None, Field(description="ISO start time. Defaults to the current time.")] = None,
+    ) -> RunResult:
+        """Evaluate raw agent tool calls against an execution policy.
+
+        Returns ALLOW, REVIEW or DENY, breaches and a newly signed run record.
+        For previously signed records use verify_records instead.
         """
         return tools.verify_execution(
             trace,
@@ -178,11 +259,14 @@ def build_server() -> "MCPServer":
     @server.tool(
         name="verify_records", title="Verify a records log", annotations=_hints("Verify a records log")
     )
-    def verify_records(records: str) -> dict[str, Any]:
-        """Verify a log of records offline: every hash, every link, every signature.
+    def verify_records(
+        records: Annotated[str, Field(description="JSON Lines from one signed GroundLens answer or run log, in chain order.")],
+    ) -> LogResult:
+        """Check the integrity of a previously signed GroundLens log offline.
 
-        records: the JSON Lines text of an answer-record or run-record log.
-        Returns {"ok", "verified", "kind"}; fails if any record or link was altered.
+        Checks hashes, chain links and signatures. Returns ok, verified count and
+        log kind. An altered record raises an error. For raw JSON-RPC messages
+        use verify_run. This tool does not reassess the original decision.
         """
         return tools.verify_records(records)
 

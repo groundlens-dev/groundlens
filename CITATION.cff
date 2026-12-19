@@ -13,4 +13,4 @@ url: https://groundlens.dev
 abstract: >-
   Deterministic verification engine for AI-generated answers. Check figures and structured fields against sources, apply a policy and keep signed records.
 license: Apache-2.0
-version: 7.0.1
+version: 7.1.0

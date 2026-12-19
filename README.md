@@ -228,7 +228,7 @@ Spans and metrics go through the providers your application already configured: 
 <details close>
 <summary><b>Claude, Codex, Cursor, VS Code and other MCP clients</b> · <code>uvx --from "groundlens[mcp]" groundlens mcp</code></summary>
 
-Your assistant checks its own draft before it answers. Three read-only tools over stdio: `verify_answer`, `verify_run`, `verify_records`. Needs [uv](https://docs.astral.sh/uv/).
+Your assistant checks its own draft before it answers. Five read-only tools over stdio. Check one draft with `verify_answer` or up to 32 with `verify_batch`. Preflight an answer policy with `validate_policy`, evaluate a raw trace with `verify_run` or inspect a signed log with `verify_records`. Needs [uv](https://docs.astral.sh/uv/).
 
 [Browse the tool schemas on Glama](https://glama.ai/mcp/servers/groundlens-dev/groundlens) to see which inputs each check accepts before installing the server.
 
