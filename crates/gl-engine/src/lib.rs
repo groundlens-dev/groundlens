@@ -275,11 +275,21 @@ pub fn verify_timed(req: &VerifyRequest) -> Result<(EvidenceRecord, Timings)> {
     Ok((record, timings))
 }
 
+fn now() -> String {
+    record_timestamp(time::UtcDateTime::now())
+}
+
+// Signed records use UTC at whole-second precision, without rounding.
+fn record_timestamp(utc: time::UtcDateTime) -> String {
+    let (hour, minute, second) = utc.as_hms();
+    format!("{}T{hour:02}:{minute:02}:{second:02}Z", utc.date())
+}
+
 /// The id is outside the content hash on purpose: two verifications of the
 /// same input are two records. Content prefix for readability, random suffix
 /// for uniqueness.
 fn record_id_and_time(content: &RecordContent) -> Result<(String, String)> {
-    let timestamp = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
+    let timestamp = now();
     let content_hash = gl_core::canonical::content_hash(content)?;
     let mut nonce = [0u8; 6];
     rand_core::RngCore::fill_bytes(&mut rand_core::OsRng, &mut nonce);
@@ -426,6 +436,14 @@ pub fn keygen_hex() -> String {
 mod tests {
     use super::*;
     use gl_policy::Decision;
+
+    #[test]
+    fn record_timestamp_truncates_subseconds_at_midnight() {
+        let midnight = time::UtcDateTime::UNIX_EPOCH;
+        let before = midnight - time::Duration::NANOSECOND;
+        assert_eq!(record_timestamp(before), "1969-12-31T23:59:59Z");
+        assert_eq!(record_timestamp(midnight), "1970-01-01T00:00:00Z");
+    }
 
     #[test]
     fn end_to_end_numeric_contradiction_fails_and_record_verifies() {

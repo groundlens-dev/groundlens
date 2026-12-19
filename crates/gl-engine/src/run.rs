@@ -45,10 +45,6 @@ pub struct RunVerifyRequest {
     pub previous_record_hash: Option<String>,
 }
 
-fn now() -> String {
-    chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
-}
-
 fn signer_from(seed: &Option<String>) -> Result<RecordSigner> {
     match seed {
         Some(seed) => {
@@ -74,7 +70,7 @@ pub fn verify_run(req: &RunVerifyRequest) -> Result<RunRecord> {
         policy.hash = Some(content_hash(&policy)?);
     }
 
-    let started_at = req.started_at.clone().unwrap_or_else(now);
+    let started_at = req.started_at.clone().unwrap_or_else(crate::now);
     let system =
         SystemIdentity { id: req.system_id.clone(), version: req.system_version.clone(), deployment: None };
     let mut rec = McpRecorder::new(req.run_id.clone(), system, started_at.clone())?;
@@ -102,7 +98,7 @@ pub fn verify_run(req: &RunVerifyRequest) -> Result<RunRecord> {
         &policy,
         gl_core::ENGINE_VERSION,
         record_id,
-        now(),
+        crate::now(),
         req.previous_record_hash.clone(),
         &signer_from(&req.signing_key_hex)?,
     )

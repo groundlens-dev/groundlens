@@ -54,7 +54,7 @@ unicode-normalization = "0.1"
 regex = "1"
 thiserror = "2"
 clap = { version = "4", features = ["derive", "env"] }
-chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+time = { version = "0.3.55", default-features = false, features = ["std"] }
 indexmap = { version = "2", features = ["serde"] }
 
 [profile.release]
