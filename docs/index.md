@@ -90,6 +90,7 @@ concepts/eu-ai-act
 :caption: Guides
 
 guides/verify-an-answer
+guides/calculations
 guides/verify-a-run
 guides/mcp-server
 guides/writing-policies

@@ -174,6 +174,9 @@ pub fn verify_timed(req: &VerifyRequest) -> Result<(EvidenceRecord, Timings)> {
         VerificationInput { question, answer, sources, claims, locale: req.locale.clone(), metadata, scope };
 
     let mut verifiers: Vec<Box<dyn Verifier>> = vec![Box::new(NumericVerifier::new(req.numeric.clone()))];
+    if calculations(&policy) {
+        verifiers.push(Box::new(gl_verifiers::arithmetic::Arithmetic::default()));
+    }
     for verifier in fields {
         verifiers.push(Box::new(verifier));
     }
@@ -309,6 +312,10 @@ pub fn verify_unsigned_timed(req: &VerifyRequest) -> Result<(UnsignedRecord, Tim
     Ok((unsigned, timings))
 }
 
+fn calculations(policy: &Policy) -> bool {
+    policy.verifiers.required.iter().any(|id| id == gl_verifiers::arithmetic::ID)
+}
+
 // A policy must handle both outcomes before field claims replace numeric claims.
 fn field_channels(
     policy: &Policy,
@@ -316,6 +323,10 @@ fn field_channels(
     sources: &[Source],
     claims: &mut Vec<gl_core::Claim>,
 ) -> Vec<gl_verifiers::structured::FieldVerifier> {
+    if calculations(policy) {
+        *claims = vec![gl_verifiers::arithmetic::claim(answer)];
+        return vec![];
+    }
     let enabled = |id: &str| {
         policy.decision.any_contradiction_from.iter().any(|v| v == id)
             && policy.decision.unsupported_from.iter().any(|v| v == id)
@@ -399,6 +410,7 @@ pub fn policy_resolve(yaml: &str) -> Result<String> {
 pub fn known_verifiers() -> Vec<gl_core::VerifierInfo> {
     vec![
         NumericVerifier::default().info().clone(),
+        gl_verifiers::arithmetic::Arithmetic::default().info().clone(),
         ScopeVerifier::default().info().clone(),
         IntentVerifier::default().info().clone(),
         gl_verifiers::structured::FieldVerifier::structured().info().clone(),

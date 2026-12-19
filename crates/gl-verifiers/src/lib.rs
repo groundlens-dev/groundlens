@@ -7,6 +7,7 @@
 //!
 //! | id                    | checks |
 //! |-----------------------|--------|
+//! | `groundlens.arithmetic` | one exact calculation or elapsed interval |
 //! | `groundlens.datetime` | named dates and opening intervals in JSON records |
 //! | `groundlens.structured` | explicit fields in JSON records |
 //! | `groundlens.numeric`  | every figure is in a source, or follows from figures that are |
@@ -20,6 +21,7 @@
 //! Every verifier implements the same [`gl_core::Verifier`] trait. None of
 //! them decides anything; the policy does.
 
+pub mod arithmetic;
 pub mod datetime;
 pub mod extract;
 pub mod intent;

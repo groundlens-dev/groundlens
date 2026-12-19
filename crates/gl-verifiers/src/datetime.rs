@@ -10,7 +10,7 @@ use std::sync::LazyLock;
 pub const ID: &str = "groundlens.datetime";
 const DAYS: [&str; 7] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
-fn date(s: &str) -> Option<String> {
+pub(crate) fn date(s: &str) -> Option<String> {
     if s.len() != 10 || !s.is_ascii() || s.as_bytes()[4] != b'-' || s.as_bytes()[7] != b'-' {
         return None;
     }
@@ -26,7 +26,7 @@ fn date(s: &str) -> Option<String> {
     };
     (y > 0 && d > 0 && d <= last && s.bytes().all(|b| b == b'-' || b.is_ascii_digit())).then(|| s.into())
 }
-fn clock(s: &str) -> Option<u32> {
+pub(crate) fn clock(s: &str) -> Option<u32> {
     let s = s.trim().to_ascii_lowercase();
     let am = s.ends_with("am");
     let pm = s.ends_with("pm");
