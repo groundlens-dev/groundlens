@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="232" height="52" viewBox="0 0 232 52" role="img" aria-label="Run an assessment">
+  <rect x=".75" y=".75" width="230.5" height="50.5" rx="8.25" fill="#fff" stroke="#cbd3e1" stroke-width="1.5"/>
+  <text x="100" y="32" fill="#0a1833" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" letter-spacing="-.3">Run an assessment</text>
+  <path d="M190 26h15m-6-6 6 6-6 6" stroke="#0a1833" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
