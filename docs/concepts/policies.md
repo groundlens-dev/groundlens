@@ -60,7 +60,7 @@ Maps merge key by key: the `decision` keys you do not write come from the
 baseline. Lists and single values replace: a `required` list you write is the
 whole list. A policy that extends another must set its own `id` and
 `version`, so its records are never mistaken for the baseline's. `extends`
-names a shipped policy (`groundlens_default_v1`, `groundlens_fields_v1` or `eu_ai_act_high_risk_v1`);
+names a shipped policy (`groundlens_default_v1`, `groundlens_fields_v1`, `groundlens_calculations_v1` or `eu_ai_act_high_risk_v1`);
 it does not read other files, so the same policy text always resolves to the
 same policy.
 
@@ -196,6 +196,7 @@ The final decision is the worst of all of these and of every claim.
 
 ## The shipped policies
 
+- **`groundlens_calculations_v1`** (version 1.0.0) checks one [calculated answer](../guides/calculations.md) or elapsed interval.
 - **`groundlens_fields_v1`** (version 1.4.0) adds datetime and structured checks
   for JSON sources. See [field checks and coverage limits](../design/field-verifiers.md).
 

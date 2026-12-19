@@ -365,7 +365,7 @@ The engine is Rust, shipped as a Python wheel (abi3, Python 3.10+), with a stand
 
 | Parameter of `Verifier` | Options |
 |---|---|
-| `policy` | `groundlens_default_v1` (default), `groundlens_fields_v1`, `eu_ai_act_high_risk_v1`, or your own YAML |
+| `policy` | `groundlens_default_v1` (default), `groundlens_fields_v1`, `groundlens_calculations_v1`, `eu_ai_act_high_risk_v1`, or your own YAML |
 | `signer` | `local_key` (development), `aws_kms`, `azure_key_vault`, `pkcs11` |
 | `sink` | `jsonl`, `s3_object_lock`, `azure_blob`, `postgres` |
 | `judge` | `openai_compatible` (OpenAI, vLLM, Ollama…), `azure_openai`, `bedrock`; optional |
@@ -385,11 +385,12 @@ The engine is Rust, shipped as a Python wheel (abi3, Python 3.10+), with a stand
 
 The checks produce evidence. The policy decides what that evidence means for you: what fails, what goes to a person, and what PASS allows. It is a short YAML file that you own and version with your code. The same answer under two policies can get two different decisions, and both are correct; that difference is your risk appetite, written down.
 
-Three policies ship with GroundLens:
+Four policies ship with GroundLens:
 
 | Policy | For |
 |---|---|
 | `groundlens_default_v1` (default) | any application. A contradicted figure or a figure from outside the scope fails; an answer of the wrong kind or unit goes to review. No model decides. |
+| `groundlens_calculations_v1` | [Verify a single amount or elapsed interval](docs/guides/calculations.md) against explicit operands. |
 | `groundlens_fields_v1` | JSON records. Check named fields, dates and opening hours. Send gaps in record coverage to review. |
 | `eu_ai_act_high_risk_v1` | systems under Annex III of the EU AI Act. The same rules, with each decision mapped to Art. 15(1) accuracy, Art. 14(4)(a) human oversight and Art. 12(1) record keeping. |
 

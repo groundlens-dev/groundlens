@@ -1,0 +1,13 @@
+id: groundlens_calculations_v1
+version: 1.0.0
+description: Check one scalar against one explicit calculation or elapsed interval.
+verifiers:
+  required: [groundlens.arithmetic]
+  forbidden: [llm_judge.*]
+determinism:
+  minimum_to_decide: reproducible
+decision:
+  any_contradiction_from: [groundlens.arithmetic]
+  unsupported_from: [groundlens.arithmetic]
+  unresolved_claims: REVIEW
+  conflicts: REVIEW

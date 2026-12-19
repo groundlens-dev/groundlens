@@ -53,10 +53,11 @@ use std::collections::BTreeMap;
 /// The policies shipped inside every build, by id. A policy can `extends`
 /// any of them. The repository keeps copies under `policies/` and in the
 /// Python package; tests check the copies are byte-identical.
-pub const BUILTIN: [(&str, &str); 3] = [
+pub const BUILTIN: [(&str, &str); 4] = [
     ("groundlens_default_v1", GROUNDLENS_DEFAULT_V1),
     ("eu_ai_act_high_risk_v1", EU_AI_ACT_HIGH_RISK_V1),
     ("groundlens_fields_v1", GROUNDLENS_FIELDS_V1),
+    ("groundlens_calculations_v1", include_str!("../policies/groundlens_calculations_v1.yaml")),
 ];
 
 /// Opt-in field and datetime checks for record-backed answers.
