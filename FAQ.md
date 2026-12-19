@@ -14,8 +14,8 @@ Every serious deployment already has infrastructure for observing models
 answer is produced, run independent checks on its content, decide what to do
 with it under rules your organisation wrote, and keep a record that a third
 party can verify later without trusting you. GroundLens is that layer: a set
-of verifiers, a policy engine that interprets their evidence, and a signed,
-hash-chained evidence record.
+of verifiers, a policy engine that interprets their evidence, and a signed
+evidence record that can be linked to earlier records.
 
 ## 2. Why do I need a different infrastructure?
 
@@ -27,58 +27,55 @@ Think of an agentic deployment in a bank answering questions about loan agreemen
 
 - Third, the rules lived in code, so "why did this fail" is a reading of your codebase at that commit, not a document a risk officer can sign.
 
-Infrastructure means moving those three things out of the application and into a layer that is independent of it, the way an auditor is independent of the company it audits. That is what the engine is: one implementation of the pipeline (claims → verifiers → evidence → policy → decision → record) that gives the same record for the same input, policy and models, whether it runs inside your agent, from the command line in CI, or on the auditor's laptop. The verifiers are pinned by hash and declare what they guarantee. The rules are a versioned, hashed policy file, not code. The output is a signed, chained record that anyone can verify offline without asking you.
-
+GroundLens separates the checks, the policy and the signed record. Reviewers
+can examine the evidence and identify which rules produced the decision.
+The same deterministic check on the same engine version yields the same
+content hash. Timestamps, record IDs and signatures can differ.
 
 ## 3. How do I integrate it?
 
-Call it where the answer is produced, before the answer is used. In Python:
+Check the draft before sending it. This example writes a signed record and
+links it to the previous entry in the same log, if one exists.
 
 ```python
-from groundlens import verify
+from groundlens import Record, verify
 
-record = verify(answer, sources, question=question, policy="eu_ai_act_high_risk_v1")
-if record.decision == "FAIL":
-    ...  # block, rewrite, or route to a human; the record says why
-record.append_to("records.jsonl")
+record = verify(
+    "Total 150 EUR",
+    [("invoice", "Total 120 EUR")],
+    policy="eu_ai_act_high_risk_v1",
+    log="records.jsonl",
+)
+assert record.decision == "FAIL"
+Record.verify_chain(Record.read_log("records.jsonl"))
 ```
 
-`sources` are the passages your retriever (RAG system) handed the model, with ids so the
-record can point at them. The same call exists as a command line
-(`groundlens verify`). Whoever checks the records needs no Python: a single
-`glv` binary verifies them offline. There is no server to run and nothing to configure for the
-first call; the engine has no dependencies and opens no network connection.
+Use `groundlens record verify records.jsonl` to check the chain or
+`glv record verify records.jsonl` on a machine without Python.
+The [quick start](docs/getting-started/quickstart.md) shows how to
+inspect individual claims and distinguish PASS, REVIEW and FAIL.
 
-If you keep a log, each record links to the previous one; `groundlens
-record verify` checks the whole chain and `groundlens report` turns it into
-the files an auditor reads.
+## 4. Which checks are built in?
 
-## 4. Does GroundLens include its own metrics?
+The [verifier reference](docs/concepts/verifiers.md) describes the checks.
+The numeric verifier compares quantities, including currencies and physical
+units. For example, `1.2 km` equals `1200 m`. It can also recompute a result
+when the answer supplies supported operands. Scope checks use provenance
+and intent checks compare the kind of answer with the question.
 
-Yes, and they are the ones that ship first because they are the ones we
-can guarantee.
+For a ticket status, a named date or opening hours, use the field policy.
+For a single calculated answer such as a discount or an elapsed interval,
+use the [calculation policy](docs/guides/calculations.md). It requires a
+trusted operation and operands or a supported month expression. A correct
+calculation alone cannot establish that the right ledger entries were selected.
 
-`groundlens.numeric` reads numbers, currencies, percentages and physical
-units in several locales and compares them exactly in base units: `1.2 km`
-equals `1200 m`, `212 °F` equals `100 °C`, `$37.35 billion` equals a table
-cell `37,350` under "in millions of dollars". It is bit-identical on every
-machine because no floating point is involved.
+## 5. Can I check several answers at once?
 
-`groundlens.rules` runs your own symbolic rules (an APR must be a
-percentage, a date must fall inside the contract term) as a verifier with
-the same guarantees.
-
-`groundlens.scope` fails a real figure taken from the wrong company, contract
-or version, and `groundlens.intent` sends to review a figure that is not the
-kind or unit the question asked for. All of them are exact and need no model.
-
-## 5. Which other metrics can I use?
-
-In the default path, with no model: numeric (with exact arithmetic for
-figures the answer computed), scope, intent and units, and your rules. On top,
-the judge: the model you already use, asked a fixed question per sentence,
-which can only send an answer to review. Every one of them fits the same
-contract: input in, evidence out, never a verdict.
+GroundLens 7.1 provides `verify_batch` in Python and MCP. Send 1–32 drafts
+with separate sources and one shared answer policy. Python returns a list
+of signed records. MCP returns ordered results and decision counts.
+Use `validate_policy` to check a built-in ID or inline YAML before sending
+the batch. See the [five MCP tools](docs/guides/mcp-server.md).
 
 Versions before 6.0 also had lexical, entailment (NLI) and similarity channels
 on a downloaded model. They were removed: on real answers they checked that
@@ -91,48 +88,42 @@ clause.
 
 **Start from what a wrong answer costs you, not from the metric list.**
 
-If the risk is a wrong figure (finance, contracts, tables, dates), the
-numeric verifier is the one that matters and it should be `required`; it
-has no false positives to speak of, because a number is equal or it is not.
-If the risk is a real fact taken from the wrong place (another company, year,
-row or clause), state the scope of every request and give every passage its
-provenance: the scope check fails such a figure. If the risk is a sentence that
-says something the documents never said (support, legal, policy assistants),
-add a judge.
+For figures in prose, start with the default policy. For a wrong company,
+period or contract, supply scope and source provenance. A matching number
+can still come from the wrong row within a passage. Inspect the evidence
+and test realistic failures before automating a decision. Route unsupported
+semantic questions to a reviewer or a separately configured judge.
 
 Then measure what gets through. `groundlens measure` takes about fifty answers
 your team labels without seeing the verdict and tells you, with an interval,
 how many wrong answers your policy passed and what that costs. Before changing
 the policy, `groundlens replay` shows how many past decisions would change.
 
-Whatever you choose, write it in the policy file. The policy is where "which
-verifiers, which thresholds, what happens when they disagree" lives, with a
-version and a hash, so the answer to "why did this fail" is always "this
-policy, this evidence".
+Version the policy so reviewers can identify the rules behind a decision.
 
 ## 7. What exactly is a policy?
 
-Information provided in a YAML file. It names:
-    - which verifiers are required, 
-    - recommended, 
-    - optional, 
-    - fallback or forbidden, 
-    - the minimum determinism class allowed to decide, 
-    - how a contradiction, an unresolved claim or a disagreement between verifiers maps to `PASS`, `REVIEW` or `FAIL`, and, optionally, 
-    - which regulatory control each outcome concerns,
-    - and, if you want, the scope keys every request must carry, risk classes that always go to a person, how numbers are written and rounded, and one sentence on what `PASS` means for your application.
+A YAML document specifies which verifiers run, which evidence can decide,
+and how missing support, conflicts and contradictions affect the outcome.
+GroundLens 7.1 ships four answer policies.
 
-Two bundled policies ship with the package. Write your own with `Policy.from_yaml()`, from scratch or on top of a shipped one with `extends`, and print what it resolves to with `groundlens policy show my-policy.yaml --resolved`. The engine has no opinion about which policy is right, and it never decides without one.
+| Policy | Use |
+|---|---|
+| `groundlens_default_v1` | Numeric checks in prose |
+| `groundlens_fields_v1` | Supported fields, dates and opening hours in JSON records |
+| `groundlens_calculations_v1` | One calculated amount or interval |
+| `eu_ai_act_high_risk_v1` | Numeric checks with regulatory mapping |
+
+A PASS can have no supporting evidence. Inspect individual claims.
+Use [policy validation](docs/guides/writing-policies.md) before deploying
+a custom policy. Agent execution policies use a separate schema.
 
 ## 8. What is in an evidence record, and who can verify it?
 
-Hashes of the input (never the text itself, unless you choose to attach
-it), the engine version, every verifier that ran with its
-version and model hash, every piece of evidence with its score, confidence,
-determinism class and receipt (source id, span and text), the policy id,
-version and hash, the decision and its reasons, the regulatory mapping, the
-hash of the previous record, and a signature: Ed25519 by default, or ECDSA
-P-256 from AWS KMS, Azure Key Vault or an HSM.
+An answer record contains input and policy hashes, the engine version,
+the evidence graph, the decision and its reasons, and a signature.
+Receipts can contain source excerpts. A chained record also names the
+previous record hash. See [records](docs/concepts/records.md).
 
 Anyone with the file and `pip install groundlens` can verify it, offline:
 `groundlens record verify records.jsonl` recomputes every hash, every link
@@ -140,11 +131,10 @@ and every signature. The public key travels inside the record.
 
 ## 9. Does my data leave my machine or local deployment?
 
-No. The engine makes no network calls, has no telemetry and no runtime
-dependencies, and a CI job fails the build if an HTTP or TLS library ever
-reaches an engine crate. If you add a judge, the prompt goes to the client you
-pass, to your own model, wherever you run it (vLLM or Ollama on your servers
-keeps it inside). Signers and stores use the clients you pass too.
+The base engine works locally. An optional judge receives a prompt with
+source material. Signers, storage and observability integrations can send
+data to configured services. A hosted MCP server processes the inputs
+you send to it. Review those destinations before using confidential data.
 
 ## 10. Which languages does it handle?
 
@@ -177,11 +167,11 @@ A deployment that wants a fully reproducible chain simply never enables it.
 The exact checks take microseconds to milliseconds per answer, on CPU, with no
 model to load. With a judge, the time is your model's.
 
-## 14. Is groundlens 3.x still supported?
+## 14. Is GroundLens 3.x still supported?
 
 No. `proofread()`, the 3.x interface, was removed in 6.0 with the model it
 needed. The 3.x tree stays at tag `v3.1.0` for reproducibility of published
-numbers. Records written by any version since 4.0 still verify.
+numbers. See the [support policy](SECURITY.md) for maintained releases.
 
 ## 15. What is open source in this project?
 

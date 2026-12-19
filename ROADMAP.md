@@ -1,8 +1,46 @@
 # Roadmap
 
-Shipped is marked done. **In main** means built and merged, and ships in the next release. Everything unmarked is not built yet.
+## GroundLens 7.1 on main
 
-- [x] **7.0.0** · **In main** · Deterministic verification of structured records, opening hours and dates. See [the evaluation](BENCHMARKS.md).
+The repository contains the following capabilities. Check [GitHub Releases](https://github.com/groundlens-dev/groundlens/releases/latest)
+and [PyPI](https://pypi.org/project/groundlens/) for the latest published build.
+
+- [x] Verify a single calculated amount or elapsed interval with the opt-in
+  [calculation policy](docs/guides/calculations.md). The caller supplies the
+  operation and operands, or a supported month expression.
+- [x] Check up to 32 independent drafts with `verify_batch` and preflight
+  answer policies with `validate_policy` in Python and [MCP](docs/guides/mcp-server.md).
+- [x] Check [structured records, named dates and opening hours](docs/design/field-verifiers.md)
+  with the field policy introduced in 7.0. Provide editable MCP source formats
+  for form clients from 7.0.1 onward.
+- [x] Publish the Rust engine and companion crates, including
+  [groundlens-cli](https://crates.io/crates/groundlens-cli) for the `glv` binary.
+
+See the [changelog](CHANGELOG.md) for version history and the
+[benchmark report](BENCHMARKS.md) for measurements by version and policy.
+
+## Planned work
+
+- [ ] Run a regression suite on labelled real answers with recorded judge output in offline CI.
+- [ ] Evaluate an MCP proxy or gateway for checking tool calls before execution.
+- [ ] Extend the runtime to event sources beyond MCP.
+- [ ] Explore HTTP and WebAssembly bindings for the same engine.
+
+The design behind these items, what was built and what is not built yet, is in [docs/design/next.md](docs/design/next.md).
+
+<br>
+
+## What is not on this roadmap
+
+A hosted console, multi-tenant SaaS, billing, review queues, and any telemetry sent to us. They may come, but only after the engine, the evidence and the policies have paying users. The rule for every item above is the same: does it make GroundLens better verification infrastructure? If it only makes a nicer dashboard, it waits.
+
+## Earlier milestones
+
+<details>
+<summary>GroundLens 4.x to 6.x</summary>
+
+These entries describe earlier releases. Model-backed channels listed here
+were removed in 6.0. See the [current verifier list](docs/concepts/verifiers.md).
 
 - [x] **4.0.0** · September 2026 · shipped to PyPI. The GLV engine in Rust with Python bindings and the `groundlens` / `glv` command line; exact numeric verifier (locales, scale words, currencies, percentages, physical units); symbolic rules verifier; lexical verifier on a pure-Rust ONNX host; policy engine with `groundlens_default_v1` and `eu_ai_act_high_risk_v1`; signed, hash-chained evidence records; the `base` bundle (multilingual-e5-small, f32) with hash-pinned download; two Colab notebooks; cross-platform golden tests; 3.x `proofread()` kept and checked against golden files produced by 3.1.
 
@@ -28,16 +66,4 @@ Shipped is marked done. **In main** means built and merged, and ships in the nex
 
 - [x] **6.0.0** · October 2026 · **Measurement and replay.** `measure`: the rate of wrong answers passed under your policy, with a confidence interval from a small labelled sample (prediction-powered inference), per risk class, with the cost per decision; signed. `replay`: how many decisions a policy change would flip on past traffic.
 
-- [ ] **A regression suite on labelled real answers**, with recorded judge output, run in CI without network.
-
-- [ ] Publish the crates on crates.io: this needs a package name for the binary, since `glv` on crates.io is an unrelated project.
-
-- [ ] The runtime as a live path: an MCP proxy or gateway that gates tool calls in flight; more execution-event sources beyond MCP; HTTP and WASM bindings of the same engine.
-
-The design behind these items, what was built and what is not built yet, is in [docs/design/next.md](docs/design/next.md).
-
-<br>
-
-### What is not on this roadmap
-
-A hosted console, multi-tenant SaaS, billing, review queues, and any telemetry sent to us. They may come, but only after the engine, the evidence and the policies have paying users. The rule for every item above is the same: does it make GroundLens better verification infrastructure? If it only makes a nicer dashboard, it waits.
+</details>
