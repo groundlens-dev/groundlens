@@ -73,6 +73,10 @@ record = verify(answer, sources, signing_key=my_seed_hex)
 
 ## Verifying a record
 
+Use `record.verify()` for an independent record with no predecessor.
+For a record linked to earlier entries, verify the full chain in order.
+Passing only the last entry omits its predecessor and fails the link check.
+
 ```{code-block} python
 record.verify()                     # recompute hashes and signature; raises if altered
 Record.verify_chain(records)        # every hash, every link, every signature

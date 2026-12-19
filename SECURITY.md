@@ -4,10 +4,17 @@
 
 | Version | Supported |
 |---|---|
-| latest release | yes |
+| [Latest stable release](https://github.com/groundlens-dev/groundlens/releases/latest) | Yes |
+| Earlier 7.x releases superseded by a newer stable release | No. Upgrade to the latest stable release. |
 | superseded 6.x, 5.x and 4.x | no: upgrade to the latest release; records they wrote stay verifiable |
 | 3.x | no: it is the previous Python implementation, kept at tag `v3.1.0` for reproducibility |
 | 2.x and earlier | no, and its published figures were withdrawn |
+
+The version on `main` can be ahead of the published package. Check
+`groundlens --version` in your deployment and compare it with
+[PyPI](https://pypi.org/project/groundlens/). A plugin may pin its own
+[server version](plugins/groundlens/.mcp.json). Record compatibility and
+security support are separate. See [record verification](docs/concepts/records.md).
 
 ## Reporting a vulnerability
 
@@ -30,9 +37,9 @@ fix is released, whichever comes first.
 GroundLens reads untrusted text by definition: model output and retrieved
 documents both. Three consequences shape the code.
 
-**No network access in the engine, ever.** The Rust engine and the Python
-package have no runtime dependencies and make no outbound calls of their own;
-a CI job fails the build if an HTTP or TLS crate ever enters the workspace.
+**No network access in the engine, ever.** The Rust engine performs verification
+locally. The base Python wheel has no mandatory Python dependencies.
+CI checks the Rust dependency graph for prohibited network libraries.
 
 Everything that talks to another system does it through a client you create
 and pass in: the judge (your OpenAI, Azure or Bedrock client), the signers
@@ -49,16 +56,18 @@ which would backtrack quadratically on adversarial input. Tests keep that
 bound, and cargo-fuzz targets under `fuzz/` exercise the numeral, quantity,
 normalisation and policy parsers.
 
-**Records are only as good as their verification.** Every record carries
-its content hash, the hash of the previous record and a signature: Ed25519
-with a local key, or ECDSA P-256 from a KMS or HSM. `groundlens record verify`
-(or the standalone `glv record verify`) recomputes all of them, offline, with
-the public key alone.
+**Record integrity.** Each signed answer record carries a content hash
+and a signature. A chained record also references its predecessor.
+Use `groundlens record verify` or `glv record verify` for answer logs.
+Each `verify_batch` result is independently signed. Verify those records
+individually and compare signer identities against trusted keys when
+attribution matters. Evidence may include source text. Protect records
+according to the sensitivity of the underlying material.
 
 ## Out of scope
 
 - Vulnerabilities in the clients you pass in (model, key, storage and
   observability SDKs). Report those to their vendors.
 - Vulnerabilities in build-time dependencies. Report those upstream; we will
-  pick up the fix. Dependabot, OSV-Scanner and Scorecard run weekly here.
+  pick up the fix. See the [Dependabot configuration](.github/dependabot.yml) and [Scorecard workflow](.github/workflows/scorecard.yml).
 - Anything in versions before 3.0.0. That tree is retracted, not maintained.

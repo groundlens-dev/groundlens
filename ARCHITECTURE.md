@@ -13,20 +13,14 @@ it, or embedding it in their own system.
 
 ## Where to start reading
 
-About 5,500 lines of Rust check an answer and seal the record: `gl-numeric`
-and `gl-verifiers` (what is checked), `gl-policy` (what the result means),
-`gl-record` (the signed chain) and `gl-engine` (the one function that runs
-them in order). Start at `gl_engine::verify`. Verifying an agent run adds
-about 1,300 more (`gl-runtime`, `gl-mcp`). Everything else is a surface: the
-Python package, its connectors to the services you already run, and the `glv`
-binary.
+Start with `verify` in [gl-engine](crates/gl-engine/src/lib.rs). It prepares
+claims, runs the checks from `gl-verifiers`, applies `gl-policy` and seals
+the result through `gl-record`. The [Python binding](crates/gl-python/src/lib.rs)
+uses the same Rust engine. For execution traces, see `gl-runtime` and `gl-mcp`.
 
-**Why Rust, for what is mostly parsing and arithmetic.** A record is worth
-something only if anyone can recompute it and get the same bytes: on another
-machine, from Python or from the binary, years later. One implementation, with no
-floating point in the checks, compiled once for every platform, gives that.
-The Python package calls it through a thin binding, and CI checks the same
-`content_hash` on Linux, macOS and Windows against a committed value.
+CI compares a committed invoice content hash across Linux, macOS and Windows.
+The engine version is part of the signed content. A release can change the
+hash even when the evidence and decision are unchanged.
 
 ## The idea in one line
 
@@ -39,9 +33,9 @@ verifier that produced a signal, the exact policy that interpreted it, and the
 exact rule that turned it into `PASS` / `REVIEW` / `FAIL` or `ALLOW` / `REVIEW`
 / `DENY`.
 
-The unit of work is the **execution**: an ordered sequence of steps an AI
-system takes. Verifying a single answer is the smallest execution, a run with
-one claim, so one contract covers both a single answer and a whole agent run.
+An answer check evaluates claims against sources. A run check evaluates
+events against an execution policy. The two paths have separate inputs,
+decisions and record schemas.
 
 ## The pipeline
 
@@ -64,10 +58,10 @@ verification input  (question / answer / sources / metadata,  or  a run trace)
    decision  +  regulatory mapping
         │
         ▼
-   signed, append-only evidence record   (hash-chained; Ed25519 or a key service)
+   signed evidence record       optional link to a previous record
         │
         ▼
-   sink                         stored before the decision is returned
+   optional sink                required for Verifier.check()
 ```
 
 The engine runs this once. Every surface, the Python package and any future
@@ -79,10 +73,12 @@ implementation of "verify under a policy and seal the record".
 These are the data types the whole system is built from. They live in
 `gl-core` and change rarely, because everything else depends on their shape.
 
-**Claim.** An atomic, checkable unit extracted from an answer, with a kind that
-decides which verifiers apply: `numeric` (a quantity), `word` (a content word
-with its span), `statement` (a sentence). A claim carries the span it came from,
-so evidence can point back into the text.
+**Claim.** A unit of verification anchored by byte offsets in normalized text.
+Examples include a numeric quantity, a word, a statement or a temporal claim.
+The [field policy](docs/design/field-verifiers.md) extracts named assertions
+from record-backed answers. The [calculation policy](docs/guides/calculations.md)
+uses a single statement for the entire answer. It checks a proposed result
+against supplied operands or a supported month expression.
 
 **Verifier.** A function `input → evidence`. It reports what it measured and how
 sure it is; it does not decide. Every verifier declares a **determinism class**
@@ -111,10 +107,9 @@ hash goes into every record it decides.
 
 **Record.** The sealed result: input hashes, the engine version, the evidence
 graph, the policy id and hash, the decision and its reasons, the regulatory
-mapping, the previous record's hash, and a signature with the signer's public
+mapping, an optional previous record hash, and a signature with the signer's public
 key. A run adds its event log and gate verdict. The **content hash** covers
-everything that is a function of the input and the policy, so the same check
-gives the same content hash on any machine.
+the normalized input hash, evidence, engine version, policy identity and decision.
 
 ## The layers of a verifier
 
@@ -123,7 +118,7 @@ reasons about through the determinism class:
 
 | layer | example | guarantee |
 |---|---|---|
-| exact | `groundlens.numeric`, `groundlens.scope`, the execution gate | deterministic, bit-identical everywhere |
+| exact | `groundlens.numeric`, `groundlens.scope`, `groundlens.datetime`, `groundlens.structured`, `groundlens.arithmetic`, the execution gate | deterministic, bit-identical everywhere |
 | symbolic | `groundlens.intent`, `groundlens.rules` | deterministic, bit-identical everywhere |
 | generative | `llm_judge.<adapter>`, your own model | non-deterministic, recorded: model, prompt hash, reply hash |
 
@@ -143,7 +138,7 @@ direction runs from the contracts outward to the surfaces.
 | `gl-core` | the contracts (claim, verifier, evidence, graph), canonical JSON, `content_hash`, `sha256`, error types |
 | `gl-text` | Unicode normalisation, word and sentence segmentation, spans as byte offsets |
 | `gl-numeric` | locale-aware parsing of numbers, currencies, percentages and physical units into base units |
-| `gl-verifiers` | the built-in verifiers (`numeric`, `scope`, `intent`, `rules`) and claim extraction |
+| `gl-verifiers` | the built-in verifiers (`numeric`, `scope`, `intent`, `rules`, `datetime`, `structured`, `arithmetic`) and claim extraction |
 | `gl-policy` | the policy schema, the linter, and `evaluate` (evidence graph → decision) |
 | `gl-record` | signed, hash-chained records for answers and runs; external signatures (ECDSA P-256 from a key service); verification of a record, a chain and a set of chains; signed reports |
 | `gl-runtime` | execution contracts: the run event log, the execution policy and the gate, the run audit |
@@ -152,13 +147,11 @@ direction runs from the contracts outward to the surfaces.
 | `gl-python` | the `pyo3` / `maturin` extension module (`groundlens._engine`) |
 | `gl-cli` | the `glv` binary: checks records offline, for whoever has no Python |
 
-On crates.io each `gl-*` crate is published as `groundlens-*`, and `gl-engine`
-as `groundlens`; the directories and the names in the code stay `gl-*`.
-
-`gl-core` depends on nothing in the workspace; `gl-engine` depends on the
-verifiers, policy, record and runtime; the surfaces (`gl-python`,
-`gl-cli`) depend only on `gl-engine`. No crate in the workspace depends on an
-HTTP or TLS library, and a CI job fails the build if one ever appears.
+The workspace contains eleven crates. Ten publish to crates.io. The engine
+is named `groundlens`, the CLI package is `groundlens-cli` and installs
+`glv`, and the other public crates use the `groundlens-` prefix.
+`gl-python` is the private build target for the Python extension. The
+calculation verifier lives in the existing `gl-verifiers` crate.
 
 ## The runtime and the gate
 
@@ -194,29 +187,20 @@ sends it to review.
 
 ## Determinism and the record
 
-The exact and symbolic checks use integer and rational arithmetic, no floating
-point, so they are bit-identical on every platform.
-
-The record ties all of this together. `content_hash` covers the input and the
-resolved policy, so it is identical on any machine; the record id and timestamp are
-deliberately left outside it. Records chain by carrying the previous record's
-hash, which makes a log tamper-evident as a whole. Answer records and run
-records share one signing envelope, so a single log can hold both.
+For deterministic checks the same engine, settings, policy and normalized
+inputs yield the same content hash. The record ID and timestamp sit outside
+that hash. A chained log links each record to its predecessor. Use separate
+logs for answer and run records. See [record verification](docs/concepts/records.md).
 
 ## Surfaces
 
-The Python package (`gl-python`, built with `maturin`) exposes the engine as
-`groundlens`: `Verifier` (with `judges`, `signers` and `sinks`), `verify`,
-`verify_run`, `measure`, and the `Record`, `RunRecord` and `Policy` types.
-The wheel carries the compiled engine and has
-no runtime dependencies; every adapter takes a client you already have.
-
-The `groundlens` command line, installed with the package, does everything:
-`verify`, `run verify`, `record verify`, `report`, `measure`, `replay`,
-`policy`, `judge show-template` and `keygen`. The `glv` binary (`gl-cli`) is
-for whoever checks records and does not run the application: `record verify`,
-`run check`, `policy lint` and `policy show`, one static file, no Python. Both
-call `gl-engine` and nothing else, so they cannot disagree.
-
-For the user-facing reference, the API and CLI documentation and the concept
-guides, see [groundlens.readthedocs.io](https://groundlens.readthedocs.io).
+- **Python** exposes `verify`, `Verifier`, `verify_run` and the record and
+  policy types. In 7.1, [verify_batch and validate_policy](python/groundlens/batch.py)
+  check 1–32 drafts under one policy and preflight answer policies respectively.
+  The base wheel has no mandatory Python dependencies.
+- **MCP** exposes `verify_answer`, `verify_batch`, `validate_policy`,
+  `verify_run` and `verify_records` in 7.1. The [Python server](docs/guides/mcp-server.md)
+  exposes tools over stdio. The Rust `gl-mcp` adapter ingests execution traces.
+  Batch results are independently signed and do not form a chain.
+- **Command line** provides `groundlens` with the Python package and
+  `glv` as a standalone offline verifier. See the [CLI reference](docs/reference/cli.md).
