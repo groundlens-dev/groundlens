@@ -49,6 +49,18 @@ pub(crate) fn clock(s: &str) -> Option<u32> {
     }
     (h < 24 && m < 60).then_some(h * 60 + m)
 }
+/// A policy may explicitly use civil dates from zone-free local timestamps.
+/// Reject offsets, invalid clocks and invalid dates rather than shifting days.
+pub(crate) fn local_date(s: &str) -> Option<String> {
+    static LOCAL: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+            r"^([0-9]{4}-[0-9]{2}-[0-9]{2})(?:T(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]+)?)?$",
+        )
+        .unwrap()
+    });
+    date(&LOCAL.captures(s)?[1])
+}
+
 pub(crate) fn canonical(path: &str, s: &str) -> Option<String> {
     if !path.starts_with("/hours/") {
         // Accept an unambiguous UTC timestamp as its calendar day. Offsets

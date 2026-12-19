@@ -153,7 +153,24 @@ pub fn prepare(
     if extra.is_empty() {
         return verifiers;
     }
+    // Neither computed durations nor individual digits of a date are literal amounts.
+    // Without a bound formula the uncovered assertion still goes to review.
+    static NON_LITERAL: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i)\b[0-9]{4}-[0-9]{2}-[0-9]{2}\b|\b[0-9]+(?:\.[0-9]+)? (?:calendar )?(?:days?|hours?|minutes?|months?) (?:after|before|since|between)\b").unwrap()
+    });
+    let protected_numbers: Vec<_> = NON_LITERAL
+        .find_iter(answer)
+        .filter(|m| {
+            extra.iter().any(|f| {
+                f.attributes["path"].is_empty() && f.span.start <= m.start() && f.span.end >= m.end()
+            })
+        })
+        .map(|m| Span::new(m.start(), m.end()))
+        .collect();
     claims.retain(|c| {
+        if c.kind == ClaimKind::Numeric && protected_numbers.iter().any(|s| s.overlaps(&c.span)) {
+            return false;
+        }
         !matches!(c.kind, ClaimKind::Numeric | ClaimKind::Word)
             || !extra.iter().any(|f| !f.attributes["path"].is_empty() && f.span.overlaps(&c.span))
     });
@@ -183,12 +200,25 @@ impl Verifier for FieldVerifier {
         &self.0
     }
     fn verify(&self, input: &VerificationInput) -> Result<Vec<Evidence>> {
+        let mapped = input.claims.iter().any(|c| c.attributes.contains_key("mapped_path"));
         let records: Vec<_> = input
             .sources
             .iter()
             .filter(|s| input.scope.iter().all(|(k, v)| s.provenance.get(k) == Some(v)))
-            .filter_map(|s| serde_json::from_str::<Value>(&s.text).ok().map(|json| (&s.id, json)))
+            .map(|s| {
+                let json = if mapped && !crate::bound_record::unique(&s.text) {
+                    None
+                } else {
+                    serde_json::from_str::<Value>(&s.text).ok()
+                };
+                json.map(|v| (&s.id, v))
+            })
             .collect();
+        let records: Vec<_> = if mapped && records.iter().any(Option::is_none) {
+            vec![]
+        } else {
+            records.into_iter().flatten().collect()
+        };
         let mut out = vec![];
         for c in input.claims.iter().filter(|c| c.attributes.get("channel") == Some(&self.0.id)) {
             let (Some(path), Some(expected)) = (c.attributes.get("path"), c.attributes.get("expected"))

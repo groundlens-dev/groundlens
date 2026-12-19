@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 Javier Marín <javier@jmarin.info>
+# SPDX-License-Identifier: Apache-2.0
+# A single issuer, consolidated figures, USD. Check the context before selecting this policy.
+id: current_assets_usd
+version: 1.0.0
+extends: groundlens_calculations_v1
+derived:
+  - template: "Working capital at December 31, 2024 was {value} USD."
+    operation: subtract
+    left: /AssetsCurrent20241231
+    right: /LiabilitiesCurrent20241231
+  - template: "Current assets changed by {value} USD from year-end 2023 to year-end 2024."
+    operation: subtract
+    left: /AssetsCurrent20241231
+    right: /AssetsCurrent20231231
+  - template: "Current assets changed by {value}% from year-end 2023 to year-end 2024, rounded to two decimals."
+    operation: percent_change
+    left: /AssetsCurrent20231231
+    right: /AssetsCurrent20241231
+    rounding: {places: 2, mode: half_up}

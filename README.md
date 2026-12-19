@@ -156,7 +156,10 @@ for record in verify_batch(items, policy=policy):
 ```
 
 Only 94 passes. Both alternatives fail. The evidence shows the calculation.
-The caller is responsible for selecting the right rows and operation.
+The caller selects the trusted rows, units and operation. A custom policy can
+map JSON fields, bind a statement to a formula and set decimal rounding.
+See the [service](https://github.com/groundlens-dev/groundlens/blob/main/examples/bindings/service.yaml)
+and [finance](https://github.com/groundlens-dev/groundlens/blob/main/examples/bindings/financial.yaml) examples.
 [See all operations and date examples](https://groundlens.readthedocs.io/en/latest/guides/calculations.html).
 
 A batch checks 1–32 independent drafts under one policy. Python returns signed records in input order.

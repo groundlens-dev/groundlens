@@ -11,7 +11,12 @@ identical in the git tag and on PyPI.
 
 ### Upgrade notes
 
-- The default and field policies retain their existing behavior. Select
+- The default policy is unchanged. For record-based answers, the field
+  policy now keeps uncovered ISO dates and elapsed intervals under review
+  instead of treating their components as independent amounts.
+- Rust callers constructing `Policy` literals must provide `field_map` and
+  `derived` (empty by default) and `calculation_rounding` (default `None`).
+  Existing YAML policies need no changes. Select
   `groundlens_calculations_v1` explicitly. Supply a trusted operation and
   operands or a supported month expression. The check does not infer a
   calculation from arbitrary financial reports.
@@ -25,9 +30,12 @@ identical in the git tag and on PyPI.
 
 ### Added
 
+- Bind source fields with JSON pointers, check whole statements against
+  trusted formulas and optionally round computed values using half-up or
+  half-even decimal rounding. The resolved policy hash covers these settings.
 - Check one calculated amount or elapsed interval with the opt-in
   `groundlens_calculations_v1` policy. For an exact result, evidence includes the
-  source ID and formula. Ambiguous or inexact inputs go to REVIEW. Existing policies keep their behavior.
+  source ID and formula. Without a rounding contract, inexact results go to REVIEW.
 - Verify up to 32 independent answers under one policy with `verify_batch`
   in Python and MCP. Each answer has its own evidence and signed record.
 - Check an answer policy before use with `validate_policy` in Python and MCP.

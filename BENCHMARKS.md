@@ -1,7 +1,39 @@
 # GroundLens benchmarks
 
+- [7.1.0 policy bindings](#710-policy-bindings) covers controlled NYC 311 and SEC statements.
 - [7.0.0 field verification](#700-field-verification) covers RAGTruth and controlled Jira probes.
 - [6.0.5 baseline](#605-baseline) reports results on six datasets, including FinQA and LLM-AggreFact.
+
+## 7.1.0 policy bindings
+
+We constructed statements about 300 [NYC 311 requests](https://data.cityofnewyork.us/d/erm2-nwe9/)
+and 300 issuers from the [SEC Q1 2025 financial statement data](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets).
+These are development probes. They measure behavior under a specified input
+contract. They do not measure error rates on production agent answers.
+
+| Input and policy | Cases | Correct automatic | Incorrect automatic | REVIEW |
+|---|---:|---:|---:|---:|
+| Original statements, built-in fields policy | 600 | 0 | 0 | 600 |
+| Preselected operands and normalized fields, exact | 600 | 400 | 0 | 200 |
+| NYC statements, [service policy](examples/bindings/service.yaml) | 300 | 240 | 0 | 60 |
+| SEC statements, [financial policy](examples/bindings/financial.yaml) | 300 | 240 | 0 | 60 |
+
+The first two rows and the last two combined reuse the same cases. Each
+100-case task has 40 supported claims, 40 contradictions and 20 cases
+with an essential field withheld. REVIEW is separate even when required.
+The service tasks check closure date, status plus date, and local calendar
+days between opening and closing. The financial tasks check working capital,
+annual change in current assets and percentage change rounded half-up to
+two decimal places. We selected consolidated USD facts from the same
+10-K at the end of 2023 and 2024. The application still selects the entity,
+financial periods, units and policy. The checker receives joined fields.
+
+On a further 300 requests and 300 issuers with the same templates, 480
+automatic decisions agreed with the labels and 120 cases went to review.
+Rephrasing those same 600 statements without extending the policies left
+only 40 automatic decisions (all correct rejections) and 560 reviews. We
+used this wording test to fix ISO date fragments being treated as amounts.
+It is a regression test. The pilot inputs are archived separately.
 
 ## 7.0.0 field verification
 
