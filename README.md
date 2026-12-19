@@ -13,11 +13,11 @@
 [![GroundLens MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/groundlens-dev/groundlens/badges/score.svg)](https://glama.ai/mcp/servers/groundlens-dev/groundlens)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/groundlens-dev/groundlens/badge)](https://scorecard.dev/viewer/?uri=github.com/groundlens-dev/groundlens)
 [![SLSA](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/groundlens-dev/groundlens/blob/main/LICENSE)
 
 <br>
 
-<p align="center">Check figures, dates and structured fields against sources. Apply your policy and keep signed evidence for AI assurance and governance.</p>
+<p align="center">Check figures, calculations, dates and structured fields against sources. Apply your policy and keep signed evidence for AI assurance and governance.</p>
 
 <table align="center">
   <tr><th>77%</th><th>10.6 ms</th><th>0 tokens</th></tr>
@@ -33,22 +33,22 @@
   <tr>
     <td rowspan="4" valign="middle" width="50%">
       <h3>🤔 Already running an LLM&#8209;as&#8209;judge?</h3>
-      Keep it. GroundLens runs the exact checks first, and a <b>FAIL</b> never reaches the judge. Your judge only sees the answers the exact checks could not reject.
+      Keep it. With a judge-enabled policy, GroundLens runs the exact checks first. A <b>FAIL</b> stops the call to the judge. Your judge only sees the answers the exact checks could not reject.
     </td>
     <td><b>Deterministic</b></td>
-    <td><sub>Exact&nbsp;checks&nbsp;first,&nbsp;no&nbsp;LLM&nbsp;judge&nbsp;needed<sub></td>
+    <td><sub>Exact&nbsp;checks&nbsp;first,&nbsp;no&nbsp;LLM&nbsp;judge&nbsp;needed</sub></td>
   </tr>
   <tr>
     <td><b>Provable</b></td>
-    <td><sub>PASS,&nbsp;REVIEW&nbsp;or&nbsp;FAIL,&nbsp;with&nbsp;a&nbsp;signed&nbsp;record<sub></td>
+    <td><sub>PASS,&nbsp;REVIEW&nbsp;or&nbsp;FAIL,&nbsp;with&nbsp;a&nbsp;signed&nbsp;record</sub></td>
   </tr>
   <tr>
     <td><b>Measured</b></td>
-    <td><sub>Measure&nbsp;the&nbsp;error&nbsp;rate&nbsp;of&nbsp;what&nbsp;passes,&nbsp;on&nbsp;your&nbsp;answers<sub></td>
+    <td><sub>Measure&nbsp;the&nbsp;error&nbsp;rate&nbsp;of&nbsp;what&nbsp;passes,&nbsp;on&nbsp;your&nbsp;answers</sub></td>
   </tr>
   <tr>
     <td><b>Portable</b></td>
-    <td><sub>Rust&nbsp;engine:&nbsp;the&nbsp;same&nbsp;hash&nbsp;on&nbsp;every&nbsp;OS<sub></td>
+    <td><sub>Rust&nbsp;engine:&nbsp;the&nbsp;same&nbsp;content&nbsp;hash&nbsp;for&nbsp;identical&nbsp;checks</sub></td>
   </tr>
 </table>
 
@@ -56,13 +56,16 @@
 
 ## Quick start
 
+Python 3.10 or later. The base package runs locally without a model, API key or additional Python dependencies.
+
 ```bash
-pip install groundlens
+python -m pip install --upgrade groundlens
 ```
 
 ```python
 from groundlens import verify
 
+# The ticket confirms its status. Does it also confirm payment authorization?
 source = ['{"status":"Open"}']
 for answer in (
     "Status: Open.",
@@ -74,6 +77,22 @@ for answer in (
     print(record.decision, record.has_support, record.reasons)
 ```
 
+| Decision | Any support? | What happened |
+|---|---|---|
+| PASS | Yes | The status matches `/status`. |
+| FAIL | No | The answer says Closed. The record says Open. |
+| REVIEW | Yes | Only the status is supported. The payment assertion remains unresolved. |
+
+A PASS means the policy allowed the answer. It can occur with **zero supporting evidence**.
+`record.has_support` reports whether any claim has support, even on a mixed answer.
+Inspect `record.evidence` to see which claim the source supports. A signature protects record integrity.
+It cannot establish that the source is correct.
+
+Use one JSON object per source and scope the request to one entity. Plain prose does
+not activate field checks. The default policy continues to focus on numeric checks.
+The field grammar covers selected English and Spanish expressions. Route unfamiliar wording and
+claims requiring interpretation to a reviewer or a separate judge.
+
 <div align="center">
 
 <br>
@@ -84,12 +103,9 @@ for answer in (
 
 <a href="#langfuse"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://langfuse.com/langfuse_logo_white.svg">
-  <img src="https://cdn.brandfetch.io/domain/langfuse.com/w/820/h/194/theme/light/logo?c=1ideAdvVHkxtvsuMFiM" height="32" alt="Langfuse">
+  <img src="https://langfuse.com/langfuse_logo.svg" height="32" alt="Langfuse">
 </picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="#grafana-and-opentelemetry"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://cdn.brandfetch.io/domain/grafana.com/w/820/h/194/theme/light/logo?c=1ideAdvVHkxtvsuMFiM">
-  <img src="https://cdn.brandfetch.io/domain/grafana.com/w/820/h/194/theme/dark/logo?c=1ideAdvVHkxtvsuMFiM" height="26" alt="Grafana">
-</picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="#grafana-and-opentelemetry"><img src="https://raw.githubusercontent.com/grafana/grafana/main/public/img/grafana_icon.svg" height="30" alt="Grafana"></a>&nbsp;&nbsp;&nbsp;&nbsp;
 <a href="#mcp"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/logo/dark.svg">
   <img src="https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/logo/light.svg" height="26" alt="Model Context Protocol">
@@ -115,10 +131,37 @@ for answer in (
 
 <br>
 
-## Quickstart
+## Verify a calculation with GroundLens 7.1
+
+An agent reports an increase of 94. The ledger contains only the two balances.
+Supply the operation and both amounts in the same unit from a trusted source.
 
 ```python
-# pip install groundlens
+import json
+from groundlens import validate_policy, verify_batch
+
+policy = "groundlens_calculations_v1"
+info = validate_policy(policy)
+if not info["valid"]:
+    raise ValueError(info["errors"])
+
+ledger = json.dumps({"operation": "subtract", "left": "5829", "right": "5735"})
+items = [{"answer": value, "sources": [ledger]} for value in ("94", "99", "104")]
+for record in verify_batch(items, policy=policy):
+    record.verify()
+    print(record.decision, record.evidence[0].rationale)
+```
+
+Only 94 passes. Both alternatives fail. The evidence shows the calculation.
+The caller is responsible for selecting the right rows and operation.
+[See all operations and date examples](https://groundlens.readthedocs.io/en/latest/guides/calculations.html).
+
+A batch checks 1–32 independent drafts under one policy. Python returns signed records in input order.
+Each item has its own sources. The records do not form a chain.
+
+## Store a signed record
+
+```python
 import groundlens as gl
 
 verifier = gl.Verifier(sink=gl.sinks.jsonl("records/"))
@@ -130,53 +173,19 @@ print(record.decision, record.reasons)
 FAIL ['c2: groundlens.numeric contradicted: €42.1 million not in sources; nearest 41200000 EUR in ctx-0 (relative distance 0.021)']
 ```
 
-Runs locally: no account, no API key, no model, no network. The signed record is in `records/` before `check` returns.
+With a sink, `check()` stores the signed record before returning. Use `verify()` for an individual check without automatic storage.
 
 <br>
 
-## Verify a record
+## Integrations
 
-A ticket says it is open. Can we tell a customer that payment was authorized?
+### Langfuse
 
-```python
-from groundlens import verify
-
-source = ['{"status":"Open"}']
-for answer in (
-    "Status: Open.",
-    "Status: Closed.",
-    "Status: Open and payment has been authorized.",
-):
-    record = verify(answer, source, policy="groundlens_fields_v1")
-    record.verify()  # Check the signature and hashes offline.
-    print(record.decision, record.has_support, record.reasons)
-```
-
-| Decision | Any support? | What happened |
-|---|---|---|
-| PASS | Yes | The status matches `/status`. |
-| FAIL | No | The answer says Closed. The record says Open. |
-| REVIEW | Yes | Only the status is supported. The payment assertion remains unresolved. |
-
-A PASS means the policy allowed the answer. It can occur with **zero supporting evidence**.
-`record.has_support` reports whether any claim has support, even on a mixed answer.
-Inspect `record.evidence` to see which claim the source supports. A signature protects record integrity.
-It cannot establish that the source is correct.
-
-Use one JSON object per source and scope the request to one entity. Plain prose does
-not activate field checks. The default policy continues to focus on numeric checks.
-The field grammar covers selected English expressions. Route unfamiliar wording and
-claims requiring interpretation to a reviewer or a separate judge.
-
-## Integration
-
-The same check, wired into your stack:
-
-<a name="langfuse"></a>
-<details close>
-<summary><b>Langfuse</b> · <code>pip install "groundlens[langfuse]"</code></summary>
+<details>
+<summary><b>Trace decisions and evidence</b> · <code>pip install "groundlens[langfuse]"</code></summary>
 
 ```python
+import groundlens as gl
 from langfuse import get_client
 verifier = gl.Verifier(sink=gl.sinks.jsonl("records/"), observers=[gl.integrations.langfuse(get_client())])
 ```
@@ -193,17 +202,20 @@ Call `check` inside the observation that produced the answer, and its trace gets
 
 </details>
 
-<a name="grafana-and-opentelemetry"></a>
-<details close>
-<summary><b>Grafana and OpenTelemetry</b> · <code>pip install "groundlens[otel]"</code></summary>
+### Grafana and OpenTelemetry
+
+<details>
+<summary><b>Monitor checks and alerts</b> · <code>pip install "groundlens[otel]"</code></summary>
 
 ```python
+import groundlens as gl
+
 verifier = gl.Verifier(sink=gl.sinks.jsonl("records/"), observers=[gl.integrations.otel()])
 ```
 
 Spans and metrics go through the providers your application already configured: Tempo, Prometheus, or any OpenTelemetry backend.
 
-- **Metrics:** `groundlens_decisions_total{decision, policy}`, `groundlens_reasons_total{reason, decision}`, `groundlens_check_duration_seconds{stage}` with stage `total`, `engine`, `judge`, `sign`, `store`.
+- **Metrics:** `groundlens_decisions_total{decision, policy}`, `groundlens_reasons_total{reason, decision, policy}`, `groundlens_support_total{decision, policy, has_support}`, `groundlens_check_duration_seconds{stage, policy}` with stage `total`, `engine`, `judge`, `sign`, `store`.
 - **Spans:** `groundlens.check` with `groundlens.decision`, `groundlens.reasons`, record id and hash; children per verifier, the judge (`gen_ai.*`) and the store.
 - **Dashboard:** use *PASS by supporting evidence* to spot approvals with no supported claims. `gl.integrations.grafana_dashboard()` returns the path of its JSON; import it in **Dashboards → New → Import**.
 - **PromQL, share of answers that failed:**
@@ -224,13 +236,14 @@ Spans and metrics go through the providers your application already configured: 
 
 </details>
 
-<a name="mcp"></a>
-<details close>
-<summary><b>Claude, Codex, Cursor, VS Code and other MCP clients</b> · <code>uvx --from "groundlens[mcp]" groundlens mcp</code></summary>
+### MCP
 
-Your assistant checks its own draft before it answers. Five read-only tools over stdio. Check one draft with `verify_answer` or up to 32 with `verify_batch`. Preflight an answer policy with `validate_policy`, evaluate a raw trace with `verify_run` or inspect a signed log with `verify_records`. Needs [uv](https://docs.astral.sh/uv/).
+<details>
+<summary><b>Claude Code, Codex, Cursor and VS Code</b> · <code>uvx --from "groundlens[mcp]" groundlens mcp</code></summary>
 
-[Browse the tool schemas on Glama](https://glama.ai/mcp/servers/groundlens-dev/groundlens) to see which inputs each check accepts before installing the server.
+GroundLens 7.1 exposes five read-only tools over stdio. Check one draft with `verify_answer` or up to 32 with `verify_batch`. Preflight an answer policy with `validate_policy`, evaluate a raw trace with `verify_run` or inspect a signed log with `verify_records`. Needs [uv](https://docs.astral.sh/uv/).
+
+[Browse the tool schemas on Glama](https://glama.ai/mcp/servers/groundlens-dev/groundlens) for the version Glama last inspected. For the installed version, check the tools your client lists.
 
 [![Add to Cursor](https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-cursor.svg)](https://cursor.com/en/install-mcp?name=groundlens&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19)
 [![Install in VS Code](https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-vscode.svg)](https://vscode.dev/redirect/mcp/install?name=groundlens&config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D)
@@ -239,7 +252,7 @@ In GroundLens 7, call `verify_answer` with `policy="groundlens_fields_v1"`
 for scoped JSON records. Check `has_support` and individual evidence entries
 before acting on a PASS. [Cursor, VS Code and MCP examples](https://groundlens.readthedocs.io/en/latest/guides/mcp-server.html).
 
-- **Claude Code** (plugin: the MCP server plus a skill that tells Claude when to check):
+- **Claude Code** — the plugin pins its own server version. Check the [plugin configuration](https://github.com/groundlens-dev/groundlens/blob/main/plugins/groundlens/.mcp.json) before relying on 7.1 tools.
 
   ```bash
   claude plugin marketplace add groundlens-dev/groundlens
@@ -260,13 +273,12 @@ before acting on a PASS. [Cursor, VS Code and MCP examples](https://groundlens.r
 
   With the package installed (`pip install "groundlens[mcp]"`), `"command": "groundlens-mcp"` is enough.
 
-- **Nothing to install:** the [Hugging Face Space](https://huggingface.co/spaces/groundlens/groundlens) is also a remote MCP server, with `verify_answer`, at `https://groundlens-groundlens.hf.space/gradio_api/mcp/`.
-
 </details>
 
-<a name="openclaw"></a>
-<details close>
-<summary><b>OpenClaw</b> · <code>clawhub install groundlens</code></summary>
+### OpenClaw
+
+<details>
+<summary><b>Install the verification skill</b> · <code>clawhub install groundlens</code></summary>
 
 [A skill on ClawHub](https://clawhub.ai/javihaus/groundlens), the skill registry of [OpenClaw](https://github.com/openclaw/openclaw). Before your assistant sends an answer with figures taken from your documents, it runs `groundlens verify` on its draft:
 
@@ -278,9 +290,10 @@ Runs on your machine, with no API key and no second model. The skill is in [`plu
 
 </details>
 
-<a name="storage"></a>
-<details close>
-<summary><b>Where records are kept</b> · <code>sink=</code></summary>
+### Storage
+
+<details>
+<summary><b>Keep signed records</b> · <code>sink=</code></summary>
 
 `check()` returns only after the signed record is stored. If it cannot be stored, `check()` raises and no decision comes back. Each sink keeps a chain: every record carries the hash of the one before it.
 
@@ -293,6 +306,9 @@ Runs on your machine, with no API key and no second model. The skill is in [`plu
 
 ```python
 import boto3
+import groundlens as gl
+
+# Supply your KMS key_id and Object Lock bucket.
 verifier = gl.Verifier(
     signer=gl.signers.aws_kms(boto3.client("kms"), key_id),           # the key never leaves KMS
     sink=gl.sinks.s3_object_lock(boto3.client("s3"), "audit-records", retain_days=3650),
@@ -307,13 +323,14 @@ Several processes: give each its own chain (`chain="worker-3"`) and verify them 
 
 ## LLM-as-a-judge
 
-The exact checks catch a figure that is wrong, miscalculated, from another company or of another kind than asked. They cannot catch a real figure taken from the wrong row of the right table, or a sentence the passages never say. For that you connect a model that reads: the **judge**. GroundLens ships no model; you pass the client you already use.
+The exact checks can flag incorrect figures, arithmetic errors, mismatched entities and unexpected units. They cannot catch a real figure taken from the wrong row of the right table, or a sentence the passages never say. For that you connect a model that reads: the **judge**. GroundLens ships no model; you pass the client you already use.
 
 ```python
+import groundlens as gl
 from openai import OpenAI
 
 verifier = gl.Verifier(
-    "credit_desk.yaml",                                       # a policy that allows a judge, below
+    "credit_judge.yaml",                                       # save the example policy below first
     judge=gl.judges.openai_compatible(OpenAI(), "gpt-4.1"),
     sink=gl.sinks.jsonl("records/"),
 )
@@ -325,10 +342,10 @@ verifier = gl.Verifier(
 | `gl.judges.azure_openai(client, deployment)` | `openai.AzureOpenAI` |
 | `gl.judges.bedrock(client, model_id)` | `boto3.client("bedrock-runtime")` |
 
-The shipped policies forbid a judge, so the policy that uses one says so:
+The shipped policies forbid a judge. Save this example as `credit_judge.yaml` before running the code above.
 
 ```yaml
-id: credit_desk
+id: credit_judge
 version: 1.0.0
 extends: eu_ai_act_high_risk_v1
 verifiers:
@@ -351,17 +368,17 @@ judge:
 
 GroundLens splits verification into five parts that never mix: **claims**, **verifiers**, **evidence**, **policy** and **record**.
 
-1. The answer is cut into **claims**: each figure and each sentence, with its character offsets.
-2. **Verifiers** examine each claim against the passages and return evidence (`supported`, `contradicted`, `unsupported`), never a verdict. The shipped ones are exact: numeric (exact fractions, locales, units, recomputed sums and ratios), scope, intent, and your rules. The judge, if you connect one, is the model you already use, asked through a fixed template.
+1. The policy determines which **claims** to extract. Spans use byte offsets in normalized text. The calculation policy treats the entire answer as one claim.
+2. **Verifiers** examine each claim against the passages and return evidence (`supported`, `contradicted`, `unsupported`), never a verdict. The built-in checks cover numbers, scope, intent, structured fields, dates, arithmetic and user rules. The judge, if you connect one, is the model you already use, asked through a fixed template.
 3. The **evidence graph** keeps what each verifier said about each claim, and where they disagree.
 4. The **policy**, a YAML file you own, turns evidence into a decision: `PASS`, `REVIEW` or `FAIL`, with reasons.
-5. The **record** holds the input hash, the evidence, the policy hash and the decision, chained to the previous record and signed. It is stored before `check` returns; observers are told after.
+5. The **record** holds the input hash, the evidence, the policy hash, the decision and a signature. A configured sink links each new record to its predecessor. Independent checks have no predecessor.
 
 The engine is Rust, shipped as a Python wheel (abi3, Python 3.10+), with a standalone `glv` binary that checks records without Python. It runs in your process: no server, no network, no runtime dependencies. From Rust, `cargo add groundlens`; for the binary, `cargo install groundlens-cli`.
 
 <br>
 
-## Parameters 
+## Parameters
 
 | Parameter of `Verifier` | Options |
 |---|---|
@@ -377,7 +394,7 @@ The engine is Rust, shipped as a Python wheel (abi3, Python 3.10+), with a stand
 | `answer`, `passages` | required; passages as strings or `(id, text, provenance)` |
 | `question` | enables the intent check: the answer gives the kind and unit asked for |
 | `scope` | what the request is about (`{"entity": "ACME"}`): a figure from another entity fails |
-| `risk_class` | a class your policy can send to human review whatever the checks say |
+| `risk_class` | a category your policy can require a person to review |
 
 <br>
 
@@ -390,13 +407,13 @@ Four policies ship with GroundLens:
 | Policy | For |
 |---|---|
 | `groundlens_default_v1` (default) | any application. A contradicted figure or a figure from outside the scope fails; an answer of the wrong kind or unit goes to review. No model decides. |
-| `groundlens_calculations_v1` | [Verify a single amount or elapsed interval](docs/guides/calculations.md) against explicit operands. |
+| `groundlens_calculations_v1` | [Verify a single amount or elapsed interval](https://github.com/groundlens-dev/groundlens/blob/main/docs/guides/calculations.md) against explicit operands. |
 | `groundlens_fields_v1` | JSON records. Check named fields, dates and opening hours. Send gaps in record coverage to review. |
 | `eu_ai_act_high_risk_v1` | systems under Annex III of the EU AI Act. The same rules, with each decision mapped to Art. 15(1) accuracy, Art. 14(4)(a) human oversight and Art. 12(1) record keeping. |
 
 ### Write your own policy
 
-Extend a shipped policy and write only what differs:
+Save this example as `credit_desk.yaml`. It extends a shipped policy and overrides only the settings shown.
 
 ```yaml
 id: credit_desk
@@ -414,8 +431,16 @@ risk_classes:
 ```
 
 ```python
-verifier = gl.Verifier("policies/credit_desk.yaml")
-verifier.check(answer=a, passages=p, scope={"entity": "Talleres Norte"}, risk_class="credit_limit_change")
+import groundlens as gl
+
+verifier = gl.Verifier("credit_desk.yaml", sink=gl.sinks.jsonl("credit-records/"))
+record = verifier.check(
+    answer="Revenue was 120 EUR.",
+    passages=[("ledger", "Revenue was 120 EUR.", {"entity": "Talleres Norte"})],
+    scope={"entity": "Talleres Norte"},
+    risk_class="credit_limit_change",
+)
+print(record.decision)  # REVIEW
 ```
 
 | Key | What it sets |
@@ -439,7 +464,7 @@ Unknown keys are errors, not ignored: a misspelt rule never silently does nothin
 | a figure contradicts the passages, under the rounding rule | FAIL |
 | a figure comes only from a passage outside the scope | FAIL |
 | a required scope key is missing | REVIEW (or FAIL, if the policy says so) |
-| a risk class that requires review | REVIEW, whatever the checks say |
+| a risk class that requires review | At least REVIEW. An explicit FAIL takes precedence. |
 | a check could not run, or the judge timed out or failed | REVIEW |
 | the record cannot be stored | an exception, and no decision |
 
@@ -448,13 +473,13 @@ The final decision is the worst outcome of all checks.
 ### Check your policy
 
 ```bash
-groundlens policy lint policies/credit_desk.yaml                # errors before you deploy
-groundlens policy show --resolved policies/credit_desk.yaml     # every default filled in
+groundlens policy lint credit_desk.yaml                # errors before you deploy
+groundlens policy show --resolved credit_desk.yaml     # every default filled in
 ```
 
 The hash of the resolved policy goes into every record it decides, so each decision can be traced to the exact rules that produced it.
 
-Before you change a policy,you have to measure it:
+Measure the effects of a policy change before rolling it out.
 
 - `groundlens measure` estimates the share of wrong answers among those that passed, from a small sample your team labels without seeing the verdicts, with a 95 % confidence interval, per risk class, and the cost per decision.
 - `groundlens replay` runs past traffic under the new policy and lists the decisions that would change.
@@ -469,22 +494,22 @@ GroundLens sits on the path between a model and a decision, and its records are 
 
 | Threat | Control |
 |---|---|
-| A wrong answer passes | Exact checks with no model in the default path; errors and timeouts are `REVIEW`, never `PASS`; no stored record, no decision |
+| A wrong answer passes | Inspect evidence for every material claim. A PASS can lack support. With a configured sink, a storage failure stops `check()`. |
 | Instructions hidden in passages steer the judge | Passages are delimited data in a fixed, versioned template; the judge can only escalate; adversarial tests |
-| A record is edited, deleted or reordered | SHA-256 content hash, hash chain, signature; `groundlens record verify` checks offline with the public key alone |
-| The signing key leaks | Keys stay in AWS KMS, Azure Key Vault or a PKCS#11 HSM (ECDSA P-256); GroundLens never holds them |
+| A record is edited or an interior chain link is removed or reordered | SHA-256 content hash, hash chain, signature; `groundlens record verify` checks offline with the public key alone |
+| The signing key leaks | Use an external signer to keep private keys in AWS KMS, Azure Key Vault or a PKCS#11 HSM. Local signing uses an in-process key. |
 | Two writers fork a chain | Conditional writes in every sink; a lost race is retried, never overwritten |
-| Data leaves through the verifier | No network code in the engine (`cargo-deny` bans HTTP and TLS crates); other systems are reached only through clients you pass in |
-| Hostile input exhausts the parser | Bounded numeral grammar against regular-expression DoS; fuzzing of every parser |
+| Data leaves through the verifier | The Rust engine runs offline. Optional integrations can send data to services you configure. |
+| Hostile input exhausts the parser | Bounded numeral grammar against regular-expression DoS; fuzz tests for selected parsers |
 | A tampered release | Pinned and hashed CI dependencies, SLSA Build Level 3 provenance, signed release binaries, OpenSSF Scorecard |
 
-Report vulnerabilities privately through [GitHub security advisories](https://github.com/groundlens-dev/groundlens/security/advisories/new). See [SECURITY.md](SECURITY.md).
+Report vulnerabilities privately through [GitHub security advisories](https://github.com/groundlens-dev/groundlens/security/advisories/new). See [SECURITY.md](https://github.com/groundlens-dev/groundlens/blob/main/SECURITY.md).
 
 <br>
 
 ## Contributing
 
-If GroundLens got one of your answers wrong, that case is the most valuable contribution there is. Checks, connectors and documentation are welcome too; [CONTRIBUTING.md](CONTRIBUTING.md) explains how to start.
+If GroundLens got one of your answers wrong, that case is the most valuable contribution there is. Checks, connectors and documentation are welcome too; [CONTRIBUTING.md](https://github.com/groundlens-dev/groundlens/blob/main/CONTRIBUTING.md) explains how to start.
 
 <br>
 
@@ -500,8 +525,13 @@ You can contact the developer at javier@groundlens.dev
 
 <br>
 
-<a id="measured-on"></a>
-<sub>1. GroundLens 6.0.5, default policy, no judge. **Financial answers:** 189 real answers by Claude Haiku from a RAG over FinQA 10-K pages (e5 embeddings, top 4 passages), on multi-step questions never used while developing GroundLens. Each answer labelled twice by a language model (Claude Opus 5.5, `claude-opus-5-5`) against fixed written criteria, blind to GroundLens, with a third pass on the 3 disagreements; labels were frozen before GroundLens ran. 22 answers were wrong (1 in 9): 17 got FAIL or REVIEW (77 %, 95 % CI 57–90 %). Of the 129 answers that passed, 5 were wrong (3.9 %, 95 % CI 1.7–8.8 %). The price: 60 of 189 answers (32 %) went to FAIL or REVIEW, including 38 of 110 correct ones. Median 10.6 ms per check in a fresh process. **Public claims:** LLM-AggreFact test split (29,320 claim–document pairs from 11 sets, human labels), never used while developing GroundLens. Of the 1,616 unsupported claims that contain a number, 796 got FAIL or REVIEW (49 %, 95 % CI 47–52 %); among the claims with a number that passed, 16.3 % were unsupported, against 25.4 % before the check. Claims without a number all passed: GroundLens caught none of their errors. Median 4.0 ms per check. All results, including the sets where it does not help, in [the 6.0.5 benchmark report](BENCHMARKS.md#605-baseline).</sub>
+## Measured on
+
+The header reports the **6.0.5 FinQA baseline** under the default policy, without a judge.
+Of 189 answers, 60 were held for review or rejected, including 17 of the 22 wrong answers.
+Five of the 129 answers that passed were wrong. Median verification latency was 10.6 ms.
+The [benchmark report](https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md#605-baseline)
+describes the dataset, labels and uncertainty. These figures predate the 7.1 calculation policy.
 
 <div align="center">
 

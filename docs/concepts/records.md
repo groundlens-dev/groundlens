@@ -11,7 +11,7 @@ machine, without calling GroundLens back.
 - the full evidence graph — every verifier's evidence for every claim;
 - the policy id and the policy hash;
 - the decision, its reasons, and the regulatory mapping;
-- a content hash, a record hash, the previous record's hash, and a signature
+- a content hash, a record hash, an optional previous record hash and a signature
   with the signer's public key: Ed25519 by default, or ECDSA on P-256 when a
   key service signs (`signature_algorithm: ecdsa-p256-sha256`).
 
@@ -20,21 +20,22 @@ See {class}`groundlens.Record` and {class}`groundlens.RunRecord` for the fields.
 ## The content hash
 
 `content_hash` covers everything that is a function of the input and the policy.
-It is computed over canonical JSON, so **the same check gives the
-same content hash on any machine**. The record id and timestamp are deliberately
+It includes the engine version. Exact checks with identical inputs, settings,
+policy and engine version give the same content hash across machines.
+An upgrade can change that hash even if the decision stays the same. The record id and timestamp are deliberately
 left outside it: two verifications of the same input are two records with the
 same content hash but different ids.
 
 ```{code-block} python
 a = verify(answer, sources, question=q)
 b = verify(answer, sources, question=q)
-assert a.content_hash == b.content_hash     # same input + policy
+assert a.content_hash == b.content_hash     # same engine, input, settings and policy
 assert a.record_id != b.record_id           # but two distinct records
 ```
 
 ## The chain
 
-Append records to a JSON Lines log and each one carries the hash of the one
+Use `verify(..., log=...)` to append records to a JSON Lines log and each one carries the hash of the one
 before it. That makes the log tamper-evident as a whole: editing a record
 breaks its own content hash, and removing a record from the middle breaks the
 next record's back-link.
@@ -50,6 +51,9 @@ for answer, sources in exchanges:
 records = Record.read_log(log)
 print(Record.verify_chain(records), "records, chain intact")
 ```
+
+`verify_batch` signs each item independently. Concatenating those records
+does not create a chain. Verify each signature separately with `record.verify()`.
 
 ## Signing and attribution
 
@@ -79,9 +83,9 @@ groundlens record verify records.jsonl
 groundlens record verify records/            # several chains: every .jsonl in it
 ```
 
-What an auditor can rely on: **integrity** (any change or reordering is detected
-offline), **attribution** (each record is signed, the key is inside it),
-**reproducibility** (same input and policy give the same content hash),
+What an auditor can check includes **integrity** (signatures and chain links),
+**attribution** (compare the public key with a trusted key for the application),
+**reproducibility** (identical checks on the same engine version give the same content hash),
 and **separation of duties** (the engine measured, the named-and-hashed policy
 decided). To hand all of this to someone as a package, see
 [Evidence for auditors](../guides/evidence-for-auditors.md).
@@ -89,7 +93,7 @@ decided). To hand all of this to someone as a package, see
 ## Records stay verifiable across releases
 
 Records are kept for years, often longer than any one version of GroundLens
-is in use. Every release therefore commits a set of records it wrote, signed
+is in use. The repository includes historical records signed
 with a fixed test key, under `crates/gl-record/tests/fixtures/<version>/`. A
 test in CI reads every one of those sets with the current code and checks that
 each record still deserialises and that every signature and chain link still

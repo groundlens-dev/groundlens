@@ -7,7 +7,7 @@ decide on evidence weaker than a class it names.
 
 | Class | Meaning | Verifiers |
 | --- | --- | --- |
-| `exact` | No floating point. The same input gives bit-identical output, everywhere, always. | `groundlens.numeric`, `groundlens.scope`, `groundlens.intent`, `groundlens.rules.*` |
+| `exact` | Identical normalized input, settings and engine version produce the same evidence across platforms. | `groundlens.arithmetic`, `groundlens.datetime`, `groundlens.structured`, `groundlens.numeric`, `groundlens.scope`, `groundlens.intent`, `groundlens.rules.*` |
 | `reproducible` | The same result within a declared tolerance across platforms. | none built in; kept so records from 5.x, whose model channels were in this class, still read |
 | `non_deterministic` | Not guaranteed to repeat. Recorded in full: the model the provider returned, the hash of the prompt and of the reply. | `llm_judge.<adapter>`, the judge |
 
@@ -19,7 +19,7 @@ judge; a policy that wants one says how its labels count in `judge:`. See
 ## What this buys the record
 
 Every built-in check is exact, so the record's `content_hash` is the same for
-the same input and policy on any machine. That is what lets an auditor
+the same engine version, settings, input and policy on any machine. That is what lets an auditor
 recompute a decision independently and get the same answer. CI checks it on
 Linux, macOS and Windows against a committed hash, in a hostile locale and
 time zone.

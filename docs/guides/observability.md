@@ -90,7 +90,7 @@ Metrics:
 | `groundlens.check.duration` | histogram, seconds | `stage` (`total`, `judge`, `engine`, `sign`, `store`), `policy` |
 
 In Prometheus these are `groundlens_decisions_total`,
-`groundlens_reasons_total` and `groundlens_check_duration_seconds`.
+`groundlens_reasons_total`, `groundlens_support_total` and `groundlens_check_duration_seconds`.
 
 `reason` is a code, not the reason itself: `groundlens.numeric.contradicted`,
 `groundlens.scope.contradicted`, `llm_judge.bedrock.unsupported`,
