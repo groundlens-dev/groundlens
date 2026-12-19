@@ -4,6 +4,21 @@ A policy is where your organisation's judgement lives. This guide builds one
 from the default, then tightens it. The full schema is in
 [Policies](../concepts/policies.md).
 
+## Validate before use
+
+```python
+from groundlens import validate_policy
+
+result = validate_policy("groundlens_default_v1")
+assert result["valid"]
+print(result["policy_id"], result["version"], result["policy_hash"])
+```
+
+In Python and MCP, `validate_policy` accepts a built-in answer policy ID or
+inline YAML. For a file, pass its contents as a string or use
+`groundlens policy lint my_policy_v1.yaml`. Invalid definitions return
+`valid=False` and an `errors` list in Python. Execution policies use a different schema.
+
 ## Start from a shipped policy
 
 The fastest start is to extend `groundlens_default_v1` or

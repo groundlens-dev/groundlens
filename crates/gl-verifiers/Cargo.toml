@@ -1,6 +1,6 @@
 [package]
 name = "groundlens-verifiers"
-description = "Built-in verifiers for the GroundLens engine: numeric, scope, intent and rules, all exact, and the claim extractor"
+description = "Built-in verifiers for the GroundLens engine: numbers, calculations, dates, structured fields, scope, intent, rules and claim extraction"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -8,7 +8,7 @@
 
 **Guardrails for AI-generated answers**
 
-GroundLens checks figures and selected
+GroundLens checks figures, calculations, dates and selected
 fields against sources and returns PASS, REVIEW or FAIL under your policy.
 For AI assurance and governance, each signed record preserves the evidence,
 policy hash and decision for offline inspection.
@@ -22,6 +22,13 @@ Teams whose LLM answers carry figures from documents, in finance, credit,
 insurance, legal or reporting, and who have to show later, to someone else,
 that each answer was checked, how, and under which rule.
 ```
+
+## New in 7.1
+
+- [Verify a calculated result](guides/calculations.md) from two trusted
+  operands or check elapsed months, days, hours and minutes.
+- [Validate an answer policy and check a batch](guides/mcp-server.md#validate-a-policy-and-verify-a-batch)
+  in Python or MCP. Each draft gets its own signed record.
 
 ## Start here
 

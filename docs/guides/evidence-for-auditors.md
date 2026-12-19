@@ -81,7 +81,7 @@ independently.
 - **Integrity** — any change to a record, or to the order of the log, is
   detected offline by anyone with the file.
 - **Attribution** — each record is signed; the public key is inside it.
-- **Reproducibility** — the same input and policy give the same content hash on
+- **Reproducibility** — identical input, settings, policy and engine version give the same content hash on
   any machine; the exact checks are bit-identical. A judge's reply is not
   repeatable, so the record keeps the model that answered, the hash of the
   exact prompt and the hash of the reply.

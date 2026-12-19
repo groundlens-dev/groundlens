@@ -8,8 +8,11 @@ kind decides which verifiers apply to it.
 
 - **Numeric** claims are quantities found in the answer (amounts, percentages,
   measurements). The numeric verifier checks them.
-- **Statement** claims are sentences. The [judge](../guides/use-a-judge.md)
-  labels each one against its sources.
+- **Statement** claims include sentences and selected structured assertions.
+  An optional [judge](../guides/use-a-judge.md) can assess sentences.
+  The [calculation policy](../guides/calculations.md) treats the entire answer
+  as one statement, so extra prose leads to REVIEW.
+- **Temporal** claims cover named dates and opening hours under the field policy.
 - **Word** claims are content words, each with its span in the answer. No
   verifier reads them; they are kept so the record lists every part of the
   answer, and the shipped policies tolerate them unresolved.
@@ -24,14 +27,14 @@ Each verifier returns structured **evidence** for the claims it can speak to.
 Evidence carries, among other fields:
 
 - `verifier_id` and the verifier's version, so the record names exactly what ran;
-- `result` — `SUPPORTED`, `CONTRADICTED`, `NOT_APPLICABLE`, `ERROR`, and so on;
+- `result` — `supported`, `contradicted`, `unsupported`, `not_applicable` or `error`;
 - `score` and, where relevant, a confidence;
 - `source_text` / spans — which part of which source backed or contradicted the claim;
 - notes — machine-readable flags such as `exact_string_in_span`.
 
 The point is that evidence is *kept*, not collapsed into a number. A record
-holds everything every verifier said about every claim. See
-{class}`groundlens.Evidence` for the fields.
+holds everything every verifier said about every claim. Inspect `record.evidence` for the individual results.
+{class}`groundlens.Evidence` describes an input source.
 
 ## The evidence graph
 

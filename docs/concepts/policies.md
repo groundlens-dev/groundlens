@@ -159,7 +159,7 @@ from a verifier below this class is recorded but does not drive the decision.
   a figure no passage contains, or one whose passage does not state its
   provenance. Optional; when it is empty it is left out of the policy hash.
 - **tolerate_notes** — receipt notes that keep an `unsupported` out of review.
-  The shipped policies tolerate `year_not_in_sources`: a year the passages do
+  The default, field and EU policies tolerate `year_not_in_sources`: a year the passages do
   not mention is a label, not a wrong amount. Optional; left out of the hash
   when empty.
 - **unresolved_claims** — what to do with a claim no admitted verifier could
@@ -196,6 +196,11 @@ The final decision is the worst of all of these and of every claim.
 
 ## The shipped policies
 
+Package versions and policy versions advance independently. In GroundLens 7.1,
+select one of these four IDs. The calculation policy replaces normal claim
+extraction with a single statement for the full answer. Use it separately
+from the field policy. The two policies cover different input formats.
+
 - **`groundlens_calculations_v1`** (version 1.0.0) checks one [calculated answer](../guides/calculations.md) or elapsed interval.
 - **`groundlens_fields_v1`** (version 1.4.0) adds datetime and structured checks
   for JSON sources. See [field checks and coverage limits](../design/field-verifiers.md).
@@ -205,12 +210,12 @@ The final decision is the worst of all of these and of every claim.
   the answer cannot recompute goes to review; a figure taken from outside the
   request's [scope](scope.md) fails, and one from a passage without provenance
   goes to review; a figure that is not the kind or unit the question asked for
-  goes to review; anything unresolved goes to review; no model is needed and
-  no generative verifier decides.
+  goes to review. Unresolved words and statements are tolerated, so a PASS
+  can have no supporting evidence. No generative verifier decides.
 - **`eu_ai_act_high_risk_v1`** (version 1.5.0) — the same checks, plus a
   mapping to Articles 15(1), 14(4)(a) and 12(1) of Regulation (EU) 2024/1689.
 
-Version 1.3.0 adds the intent check, which sends to review an answer whose
+For the default and EU policies, version 1.3.0 adds the intent check, which sends to review an answer whose
 figure is not the kind or the unit the question asked for. Version 1.4.0
 changes nothing in the YAML; it marks the 6.0 schema, which has no
 `thresholds` key, so the hash differs from 1.3.0. Version 1.5.0 sends to
