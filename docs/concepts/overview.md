@@ -7,7 +7,7 @@ apart is what makes a decision auditable.
 2. **Claims** are the atomic units a verifier is asked about.
 3. **Evidence** is the structured output of a verifier for a claim.
 4. **A policy** turns evidence into a decision. This is where the judgement lives.
-5. **A record** seals the input, the evidence, the policy and the decision, signed and chained.
+5. **A record** binds the input hash, evidence, policy hash and decision with a signature. A log can link successive records.
 
 ## The pipeline
 
@@ -33,6 +33,9 @@ answer + sources (+ question)
 The engine runs this once. The Python API, the command line and any other
 binding call the same pipeline, so "verify an answer under a policy and seal
 the record" has exactly one implementation.
+
+The [calculation policy](../guides/calculations.md) checks one entire proposed result.
+For a [batch](../guides/mcp-server.md), each item follows its own verification pipeline.
 
 ## Why the separation matters
 

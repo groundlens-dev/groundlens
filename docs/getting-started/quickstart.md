@@ -1,7 +1,6 @@
 # Quick start
 
-This page verifies one answer end to end, in Python and on the command line,
-and shows what comes back. It needs no model.
+Use Python 3.10 or later and [install GroundLens](installation.md). These examples run locally without a model.
 
 ## Verify a record
 
@@ -34,7 +33,7 @@ It cannot establish that the source is correct.
 
 Use one JSON object per source and scope the request to one entity. Plain prose does
 not activate field checks. The default policy continues to focus on numeric checks.
-The field grammar covers selected English expressions. Route unfamiliar wording and
+The field grammar covers selected English and Spanish expressions. Route unfamiliar wording and
 claims requiring interpretation to a reviewer or a separate judge.
 
 ## Verify an answer in Python
@@ -72,7 +71,7 @@ for e in record.evidence:
 
 ```{code-block} python
 record.verify()            # recompute every hash and the signature, offline
-print(record.content_hash) # the same on any machine for the same input + policy
+print(record.content_hash) # repeatable with the same engine, policy and inputs
 ```
 
 `record.verify()` raises if anything in the record was altered. It needs no key
@@ -121,6 +120,34 @@ record = verify(
 )
 print(record.decision)     # REVIEW
 ```
+
+## Check several answers in Python
+
+In GroundLens 7.1, validate a policy once and use it for all drafts in a batch.
+Each item has its own sources. The records are independent.
+
+```python
+from groundlens import validate_policy, verify_batch
+
+policy = "groundlens_calculations_v1"
+info = validate_policy(policy)
+if not info["valid"]:
+    raise ValueError(info["errors"])
+
+items = [
+    {"answer": value, "sources": ["It is December. It happened in March."],
+     "question": "How many months ago did it happen?"}
+    for value in ("8", "9", "10")
+]
+records = verify_batch(items, policy=policy)
+for record in records:
+    record.verify()
+    assert record.policy_hash == info["policy_hash"]
+assert [r.decision for r in records] == ["FAIL", "PASS", "FAIL"]
+```
+
+See [calculation inputs](../guides/calculations.md) for the supported
+formats and [MCP batch requests](../guides/mcp-server.md) for the wire format.
 
 ## Where to go next
 

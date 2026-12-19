@@ -13,6 +13,7 @@ reproducible enough to decide on.
 
 | Id | Kind | What it checks | Determinism | Needs a model |
 | --- | --- | --- | --- | --- |
+| `groundlens.arithmetic` | exact | One scalar computed from trusted operands, including calendar and clock intervals. See [calculations](../guides/calculations.md). | Exact | No |
 | `groundlens.datetime` | exact | Calendar dates and weekday opening hours under the [field policy](../design/field-verifiers.md). | Exact | No |
 | `groundlens.structured` | exact | Selected JSON fields, scoped attributes and unresolved text in record-based answers. | Exact | No |
 | `groundlens.numeric` | exact | Numbers, currencies, percentages and physical units, compared as quantities in base units, with locale-aware parsing. | Exact | No |
@@ -41,6 +42,11 @@ A numeric mismatch is a **contradiction**, the strongest signal in the system,
 and most policies map it straight to FAIL.
 
 ### Figures the answer computed
+
+The numeric verifier can recompute figures when the answer itself states
+the operands and they have support. If the answer contains only the result,
+use [the calculation policy](../guides/calculations.md) with an explicit
+operation and operands. Its comparison is exact and ignores numeric rounding settings.
 
 Answers show their work. "Expense fell from $77 million to $65 million, a
 decline of $12 million, or 15.58 %." The decline and the percentage are in no

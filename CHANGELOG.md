@@ -9,11 +9,25 @@ identical in the git tag and on PyPI.
 
 ## [7.1.0]
 
+### Upgrade notes
+
+- The default and field policies retain their existing behavior. Select
+  `groundlens_calculations_v1` explicitly. Supply a trusted operation and
+  operands or a supported month expression. The check does not infer a
+  calculation from arbitrary financial reports.
+- The Rust `gl_policy::BUILTIN` array now contains four policies. Code that
+  assumes a fixed length should look up policies by name.
+- Signed record formats are unchanged. The engine version is included in
+  the content hash, so a new check can have a different hash after upgrading.
+  Existing signed records can still be verified offline.
+- The local MCP server exposes five tools with the 7.1 package. Clients
+  pinned to an earlier server keep their existing tool set until upgraded.
+
 ### Added
 
 - Check one calculated amount or elapsed interval with the opt-in
-  `groundlens_calculations_v1` policy. The signed evidence identifies the
-  source and the operation. Existing policies keep their behavior.
+  `groundlens_calculations_v1` policy. For an exact result, evidence includes the
+  source ID and formula. Ambiguous or inexact inputs go to REVIEW. Existing policies keep their behavior.
 - Verify up to 32 independent answers under one policy with `verify_batch`
   in Python and MCP. Each answer has its own evidence and signed record.
 - Check an answer policy before use with `validate_policy` in Python and MCP.

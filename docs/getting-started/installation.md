@@ -13,7 +13,11 @@ Python 3.10 or newer, on Linux, macOS or Windows. Wheels are `abi3`, one per
 platform, so a single wheel covers every supported Python on that platform.
 
 Installing gives you the `groundlens` Python package and the `groundlens`
-command.
+command. The calculation policy, `verify_batch` and `validate_policy` require
+GroundLens 7.1 or later. To upgrade an existing installation, run
+`python -m pip install --upgrade groundlens`. For the local [MCP server](../guides/mcp-server.md),
+upgrade with `python -m pip install --upgrade "groundlens[mcp]"` and restart
+the client. Check the version in the environment the client actually launches.
 
 ```{code-block} bash
 python -c "import groundlens; print(groundlens.__version__)"
@@ -40,7 +44,7 @@ The engine is a Rust workspace with Python bindings built by
 ```{code-block} bash
 git clone https://github.com/groundlens-dev/groundlens
 cd groundlens/python
-pip install maturin
+python -m pip install 'maturin>=1.7,<2'
 maturin develop --release
 ```
 

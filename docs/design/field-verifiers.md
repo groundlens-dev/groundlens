@@ -2,7 +2,7 @@
 
 ## Upgrading from 6.x
 
-Install `groundlens==7.0.0`. Keep your existing policy for numeric workflows.
+Follow the [installation guide](../getting-started/installation.md). Keep your existing policy for numeric workflows.
 Select `policy="groundlens_fields_v1"` in Python or set Rust
 `VerifyRequest.policy_yaml` to `"groundlens_fields_v1"`. The policy is embedded
 in both distributions. No model or extra dependencies are needed.
@@ -11,7 +11,9 @@ Replay representative traffic before rollout. Even with the default policy,
 numeric boundaries and summary headers can change decisions. Old signatures
 remain verifiable. New records include the new engine version in their hashes.
 Rust callers that depend on the length of the public `BUILTIN` array must
-allow three entries. Prefer lookup by name.
+allow four entries in 7.1. Prefer lookup by name.
+
+Use this policy for named dates and opening hours. For a difference between two dates or times, use the separate [calculation policy](../guides/calculations.md).
 
 ## Field policy 1.4.0
 
@@ -94,7 +96,7 @@ All holds were in Data2txt (108/900, 26/150 respectively). Of 108, 65 previously
 
 ## Reproduce
 
-Use the two public RAGTruth files `source_info.jsonl` and `response.jsonl`. The current engine reproduces the [7.0 results](https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md). An optional original `pilot.zip` adds historical decisions. Run from the repository root with Python 3.10+ and Rust.
+Use the two public RAGTruth files `source_info.jsonl` and `response.jsonl`. Compare a new run with the historical [7.0 results](https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md). An optional original `pilot.zip` adds historical decisions. Run from the repository root with Python 3.10+ and Rust.
 
 ```sh
 cargo test --locked --workspace

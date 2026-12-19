@@ -1,8 +1,8 @@
 # Python API
 
-Everything importable from the top-level `groundlens` package. The reference
-below is generated from the docstrings in the source, so it always matches the
-installed version.
+This reference describes the package version used to build these docs.
+Check `groundlens.__version__` in your own environment. The two functions
+`verify_batch` and `validate_policy` require 7.1 or later.
 
 ```{contents}
 :local:
@@ -10,6 +10,15 @@ installed version.
 ```
 
 ## Verifying
+
+Use `verify` to return a signed record for one answer or `Verifier.check`
+to require storage through a configured sink. For
+[batch verification](../getting-started/quickstart.md#check-several-answers-in-python)
+pass 1–32 mappings with `answer` and `sources`. Each may include `question`,
+`locale`, `scope` and `risk_class`. Supply `policy` once for the batch.
+Unlike the MCP response, the Python result is a list of independent
+`Record` objects. For policy inputs and error handling see
+[policy validation](../guides/writing-policies.md#validate-before-use).
 
 ```{eval-rst}
 .. autoclass:: groundlens.Verifier

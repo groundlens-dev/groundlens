@@ -1,8 +1,7 @@
 # Verify an answer
 
-The core task: check a model's answer against the sources it was given, in any
-language, and get a record you can keep. This guide goes past the quick start
-into paraphrase, units and multiple languages.
+Check an answer against its sources and keep a signed record. Supported
+number formats, language patterns and field names vary by verifier.
 
 ## The shape of a call
 
@@ -22,6 +21,13 @@ record = verify(
 `record.decision` is `PASS`, `REVIEW` or `FAIL`. `record.report()` is the
 reviewer's view: it shows only the claims that need a look, each next to the
 source it lost to. See {func}`groundlens.verify` for every argument.
+
+## Choose the policy for the task
+
+Use the default for numeric claims in prose, the [field policy](../design/field-verifiers.md)
+for supported JSON fields and the [calculation policy](calculations.md) for one
+derived amount or time interval. For several independent drafts under the same
+policy, see [batch verification](../getting-started/quickstart.md#check-several-answers-in-python).
 
 ## Say what the request is about
 

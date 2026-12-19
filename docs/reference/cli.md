@@ -17,6 +17,18 @@ groundlens --version
 
 ## verify
 
+Use `--policy groundlens_calculations_v1` for one calculated result. The
+source file should contain the [calculation input](../guides/calculations.md).
+
+```{code-block} bash
+printf '94' > result.txt
+printf '%s' '{"operation":"subtract","left":"5829","right":"5735"}' > ledger.json
+groundlens verify --answer result.txt --source ledger=ledger.json --policy groundlens_calculations_v1
+```
+
+For multiple drafts, use `verify_batch` in Python or MCP. The CLI equivalent
+of a policy preflight is `groundlens policy lint`.
+
 Verify an answer against its sources under a policy and print the record (or a
 short summary).
 
@@ -79,7 +91,6 @@ Check a policy: reject unknown keys, unknown rounding rules and a required
 verifier the engine does not have. Prints the hash of the resolved policy.
 
 ```{code-block} bash
-groundlens policy lint my-policy.yaml
 groundlens policy lint eu_ai_act_high_risk_v1
 ```
 
@@ -90,7 +101,7 @@ default written out, headed by the hash that goes into every record. Loading
 the resolved text gives the same hash.
 
 ```{code-block} bash
-groundlens policy show my-policy.yaml --resolved
+groundlens policy show groundlens_calculations_v1 --resolved
 ```
 
 ## measure
