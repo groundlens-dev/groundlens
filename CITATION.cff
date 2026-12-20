@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: groundlens
+title: Groundlens: Deterministic Verification Engine
 message: >-
   If you use this software, please cite it. Note that performance figures
   published by this project before v3.0.0 have been withdrawn and should not
