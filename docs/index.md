@@ -23,7 +23,10 @@ insurance, legal or reporting, and who have to show later, to someone else,
 that each answer was checked, how, and under which rule.
 ```
 
-## New in 7.1
+## New in 7.1.0
+
+- [Reconcile totals](guides/calculations.md#reconcile-totals) against their components
+  and check [financial wording](guides/calculations.md#financial-wording) under an explicit rule.
 
 - [Verify a calculated result](guides/calculations.md) from two trusted
   operands or check elapsed months, days, hours and minutes.

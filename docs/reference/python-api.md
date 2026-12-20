@@ -2,7 +2,7 @@
 
 This reference describes the package version used to build these docs.
 Check `groundlens.__version__` in your own environment. The two functions
-`verify_batch` and `validate_policy` require 7.1 or later.
+`verify_batch` and `validate_policy` require 7.1.0 or later.
 
 ```{contents}
 :local:

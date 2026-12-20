@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Javier Marín <javier@jmarin.info>
+# SPDX-License-Identifier: Apache-2.0
+id: consolidated_profit
+version: 1.0.0
+extends: groundlens_calculations_v1
+derived:
+  - template: "Gross profit was {value} USD."
+    operation: subtract
+    left: /revenue
+    right: /cost
+    context:
+      /issuer: "Example"
+      /year: "2025"
+      /currency: "USD"
+    reconcile:
+      /revenue: [/sales/external, /sales/related]
+      /cost: [/expenses/direct, /expenses/amortization]
+    financial_grammar: true
+    answer_format: en_us

@@ -19,7 +19,7 @@ Never let the answer under test supply its own evidence. The check cannot
 establish whether an upstream system chose the right accounts, units or rows.
 Provide exactly one source in total. If you request a scope, its provenance
 must match. Extra sources, even out-of-scope ones, result in REVIEW.
-The JSON object accepts only `operation`, `left` and `right`, all strings.
+For the built-in scalar form, the JSON object accepts only `operation`, `left` and `right`, all strings.
 Leave the question unset or use the operation name. A small set of elapsed-time
 questions is also recognized, as shown below.
 
@@ -160,11 +160,11 @@ A calculation-only policy sends unmatched or ambiguous statements to REVIEW.
 In a mixed policy, unmatched text follows the field checks. Include
 `groundlens.arithmetic` in both decision lists when adding rules to a field
 policy. The receipt includes the source pointers. The policy hash covers
-the bindings and rounding settings.
+the bindings, context, number format, grammar, reconciliation and rounding settings.
 
 See the [service request](https://github.com/groundlens-dev/groundlens/blob/main/examples/bindings/service.yaml)
 and [financial statement](https://github.com/groundlens-dev/groundlens/blob/main/examples/bindings/financial.yaml)
-policies. They cover specified wording only. Test paraphrases separately.
+policies. These two examples use exact templates. Test additional wording separately.
 
 ### Bind the calculation to a reporting context
 
@@ -191,7 +191,7 @@ exact balance date from a month-end bucket. The caller must supply trustworthy
 metadata and associate the operands with it.
 
 Each alias must preserve the meaning and unit of the template. An answer must
-match exactly one pattern. The engine does not infer paraphrases. The optional
+match exactly one pattern. Only explicitly configured patterns and the optional financial grammar can match. The optional
 `answer_format` allows ungrouped digits or groups of three in the answer only.
 
 | Format | Example |
@@ -203,3 +203,80 @@ match exactly one pattern. The engine does not infer paraphrases. The optional
 
 Source decimal strings always use a point and no grouping. A wrong amount
 with valid context is a contradiction. Unrecognized formatting needs review.
+
+## Reconcile totals
+
+In GroundLens 7.1.0, a derived rule can check the source totals before
+checking the proposed answer. For example, an assistant might subtract
+direct expenses alone and omit amortization. From a repository checkout,
+run this example with the [income policy](https://github.com/groundlens-dev/groundlens/blob/main/examples/bindings/reconciliation.yaml).
+
+```python
+import json
+from pathlib import Path
+from groundlens import validate_policy, verify
+
+policy = Path("examples/bindings/reconciliation.yaml").read_text()
+assert validate_policy(policy)["valid"]
+row = {
+    "issuer": "Example", "year": "2025", "currency": "USD",
+    "sales": {"external": 1100, "related": 100}, "revenue": 1200,
+    "expenses": {"direct": 400, "amortization": 100}, "cost": 400,
+}
+
+def check(profit):
+    answer = f"Gross profit amounted to {profit} USD."
+    return verify(answer, [("statement", json.dumps(row))], policy=policy)
+
+assert check(800).decision == "REVIEW"
+row["cost"] = 500
+assert check(800).decision == "FAIL"
+assert check(700).decision == "PASS"
+```
+
+The example uses these settings on its `subtract` rule.
+
+```yaml
+reconcile:
+  /revenue: [/sales/external, /sales/related]
+  /cost: [/expenses/direct, /expenses/amortization]
+financial_grammar: true
+```
+
+Each key must be a left or right operand pointer. Supply one or more
+distinct component pointers per total. A single pointer checks agreement
+with another field. The policy rejects reused component paths, including
+overlap with operands and context. Use signed numbers for deductions.
+Reconciliation compares exact sums before result rounding. A missing,
+malformed or inconsistent component or total leads to REVIEW under the
+calculation policy. The rationale identifies the failing field and the
+receipt records successful checks. Date operations cannot use this option.
+
+The application must select the correct accounts, currency, reporting period
+and sign convention. Include every relevant component exactly once. Two
+different paths can still refer to the same economic item. The engine cannot
+infer omitted accounts from a filing or repair a partial total automatically.
+
+## Financial wording
+
+Set `financial_grammar: true` on a derived rule to expand a supported English
+template into a fixed set of equivalent statements. The setting is off by
+default. Use the exact source templates below, substituting four-digit years
+in ascending order. The first three use `subtract`. For percentage change use
+`percent_change` with two decimal places and supply the earlier value on the left.
+
+| Template | Example accepted wording |
+| --- | --- |
+| `Gross profit was {value} USD.` | Gross profit totaled 700 USD. |
+| `At year-end 2025, working capital stood at {value} USD.` | Working capital was 350 USD at the end of 2025. |
+| `Current assets changed by {value} USD from year-end 2024 to year-end 2025.` | Between year-end 2024 and year-end 2025, the change in current assets was 50 USD. |
+| `Current assets changed by {value}% from year-end 2024 to year-end 2025, rounded to two decimals.` | Year-over-year growth in current assets for 2025 was 10% (rounded to two decimal places). |
+
+Year-over-year wording requires consecutive years. The policy rejects
+unrecognized base templates and duplicate patterns. Only the base template
+expands. Explicit aliases remain literal. Preserve any exact balance date
+in a separate template. A year-end label alone cannot establish the day.
+
+Under the calculation policy, “The company reported gross profit of 700 USD.”
+requires review with this example. The subtraction establishes the calculated
+amount. A publication claim also needs the actual disclosure.

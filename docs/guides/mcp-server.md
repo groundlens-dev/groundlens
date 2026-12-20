@@ -21,7 +21,7 @@ groundlens-mcp            # runs the server over stdio
 
 `python -m groundlens.mcp` runs the same server.
 
-The five tools below require a 7.1 server. If only three appear, check the
+The five tools below require a 7.1.0 server. If only three appear, check the
 server version in the client, including any plugin pin, and restart it after
 upgrading. A hosted inspector may be running a different build.
 

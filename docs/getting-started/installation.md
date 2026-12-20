@@ -14,7 +14,10 @@ platform, so a single wheel covers every supported Python on that platform.
 
 Installing gives you the `groundlens` Python package and the `groundlens`
 command. The calculation policy, `verify_batch` and `validate_policy` require
-GroundLens 7.1 or later. To upgrade an existing installation, run
+GroundLens 7.1.0 or later, including the optional reconciliation and
+financial grammar settings. The documentation on the development branch
+can be ahead of PyPI. Check the installed version before running the examples.
+To upgrade an existing installation, run
 `python -m pip install --upgrade groundlens`. For the local [MCP server](../guides/mcp-server.md),
 upgrade with `python -m pip install --upgrade "groundlens[mcp]"` and restart
 the client. Check the version in the environment the client actually launches.

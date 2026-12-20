@@ -1,10 +1,12 @@
 # Roadmap
 
-## GroundLens 7.1 on main
+## GroundLens 7.1.0 on main
 
 The repository contains the following capabilities. Check [GitHub Releases](https://github.com/groundlens-dev/groundlens/releases/latest)
 and [PyPI](https://pypi.org/project/groundlens/) for the latest published build.
 
+- [x] Bind context, reconcile totals against declared components and accept
+  [controlled financial wording](docs/guides/calculations.md#financial-wording).
 - [x] Verify a single calculated amount or elapsed interval with the opt-in
   [calculation policy](docs/guides/calculations.md). The caller supplies the
   operation and operands, or a supported month expression.

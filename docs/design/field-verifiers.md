@@ -11,7 +11,7 @@ Replay representative traffic before rollout. Even with the default policy,
 numeric boundaries and summary headers can change decisions. Old signatures
 remain verifiable. New records include the new engine version in their hashes.
 Rust callers that depend on the length of the public `BUILTIN` array must
-allow four entries in 7.1. Prefer lookup by name.
+allow four entries in 7.1.0. Prefer lookup by name.
 
 Use this policy for named dates and opening hours. For a difference between two dates or times, use the separate [calculation policy](../guides/calculations.md).
 
