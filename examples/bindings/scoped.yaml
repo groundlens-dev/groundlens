@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Javier Marín <javier@jmarin.info>
+# SPDX-License-Identifier: Apache-2.0
+id: scoped_capital
+version: 1.0.0
+extends: groundlens_calculations_v1
+derived:
+  - template: "Working capital at December 30, 2023 was {value} USD."
+    aliases:
+      - "At year-end 2023, working capital stood at {value} USD."
+    context:
+      /issuer/cik: "50863"
+      /balance_date: "2023-12-30"
+      /currency: "USD"
+    answer_format: en_us
+    operation: subtract
+    left: /current_assets
+    right: /current_liabilities

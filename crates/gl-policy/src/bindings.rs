@@ -59,11 +59,22 @@ impl Policy {
                 || !pointer(&rule.right)
                 || rule.left == rule.right
                 || rule.rounding.is_some_and(|r| r.places > 9 || temporal)
-                || t.matches("{value}").count() != 1
-                || t.trim() == "{value}"
-                || !seen.insert(t)
+                || rule.context.as_ref().is_some_and(|ctx| {
+                    ctx.is_empty()
+                        || ctx.iter().any(|(path, value)| {
+                            !pointer(path)
+                                || path == &rule.left
+                                || path == &rule.right
+                                || value.trim().is_empty()
+                        })
+                })
+                || std::iter::once(t).chain(&rule.aliases).any(|pattern| {
+                    pattern.matches("{value}").count() != 1
+                        || pattern.trim() == "{value}"
+                        || !seen.insert(pattern)
+                })
             {
-                problems.push(format!("derived: invalid or duplicate calculation {t:?}; check operation, pointers, rounding and arithmetic decision rules"));
+                problems.push(format!("derived: invalid or duplicate calculation {t:?}; check templates, context, operation, pointers, rounding and arithmetic decision rules"));
             }
         }
     }

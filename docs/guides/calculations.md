@@ -165,3 +165,41 @@ the bindings and rounding settings.
 See the [service request](https://github.com/groundlens-dev/groundlens/blob/main/examples/bindings/service.yaml)
 and [financial statement](https://github.com/groundlens-dev/groundlens/blob/main/examples/bindings/financial.yaml)
 policies. They cover specified wording only. Test paraphrases separately.
+
+### Bind the calculation to a reporting context
+
+Select the policy from trusted request metadata before reading the answer.
+For example, the [scoped policy](https://github.com/groundlens-dev/groundlens/blob/main/examples/bindings/scoped.yaml)
+accepts either of two complete sentences about a single annual balance sheet.
+
+```yaml
+context:
+  /issuer/cik: "50863"
+  /balance_date: "2023-12-30"
+  /currency: "USD"
+answer_format: en_us
+aliases:
+  - "At year-end 2023, working capital stood at {value} USD."
+```
+
+These keys belong on a derived rule. Each context pointer must resolve to
+the exact expected JSON string in the same record as the operands. A missing,
+mistyped or conflicting value sends the calculation to REVIEW under
+`groundlens_calculations_v1`. The evidence identifies the first failing path.
+For multi-period comparisons bind each period separately. Never infer an
+exact balance date from a month-end bucket. The caller must supply trustworthy
+metadata and associate the operands with it.
+
+Each alias must preserve the meaning and unit of the template. An answer must
+match exactly one pattern. The engine does not infer paraphrases. The optional
+`answer_format` allows ungrouped digits or groups of three in the answer only.
+
+| Format | Example |
+| --- | --- |
+| omitted | `1234.50` |
+| `en_us` | `1,234.50` |
+| `de_de` | `1.234,50` |
+| `fr_fr` | `1 234,50` (narrow no-break space, U+202F) |
+
+Source decimal strings always use a point and no grouping. A wrong amount
+with valid context is a contradiction. Unrecognized formatting needs review.
