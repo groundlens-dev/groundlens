@@ -1,11 +1,12 @@
 # GroundLens benchmarks
 
-- [7.1.0 controlled verification](#controlled-verification-across-four-public-datasets) covers SEC, Public Jira, NYC 311 and FinQA.
+- [7.1.0 controlled verification](#controlled-checks-on-structured-data) covers SEC, Public Jira, NYC 311 and FinQA.
+- [7.1.0 natural-language answers](#natural-language-answers-from-ragtruth) covers the full RAGTruth corpus.
 - [7.1.0 policy bindings](#710-policy-bindings) covers controlled NYC 311 and SEC statements.
 - [7.0.0 field verification](#700-field-verification) covers RAGTruth and controlled Jira probes.
 - [6.0.5 baseline](#605-baseline) reports results on six datasets, including FinQA and LLM-AggreFact.
 
-## Controlled verification across four public datasets
+## Controlled checks on structured data
 
 | Dataset | Checks | Correct automatic decisions | Incorrect automatic decisions | Sent to review | Median latency |
 |---|---:|---:|---:|---:|---:|
@@ -54,8 +55,42 @@ No model was called. Timings reflect the workload and machine load during each r
   with a reference addition or subtraction. Each contributed the correct result
   and three distractors. Retrieval and formula selection were supplied upstream.
 
-For natural model answers and human annotations, see the separate
-[RAGTruth evaluation](#ragtruth--2700-test-answers).
+## Natural-language answers from RAGTruth
+
+| Task | Answers | Automatic matches | Automatic mismatches | Sent to review | Median latency |
+|---|---:|---:|---:|---:|---:|
+| Question answering | 5,934 | 4,243 | 1,472 | 219 | 0.604 ms |
+| Summarization | 5,658 | 3,710 | 1,788 | 160 | 0.677 ms |
+| Data-to-text | 6,198 | 1,368 | 173 | 4,657 | 1.470 ms |
+
+> **Source and interpretation.** [RAGTruth](https://github.com/ParticleMedia/RAGTruth/tree/main/dataset) contains 17,790 original answers from six models across 2,965 sources. This replay covers all 2,700 test and 15,090 training answers. A match means PASS without an annotated hallucination or FAIL with at least one annotated span. REVIEW is separate. A matching verdict alone cannot show whether GroundLens found the annotated passage.
+
+The field policy approved 9,962 answers, including 2,611 with annotated hallucinations. For data-to-text it approved none. These results measure agreement with human annotations on free text and should be read separately from the controlled checks above.
+
+### RAGTruth by split
+
+| Split | Answers | Automatic matches | Automatic mismatches | Sent to review | Agreement on automatic decisions |
+|---|---:|---:|---:|---:|---:|
+| Official test | 2,700 | 1,530 | 418 | 752 | 78.54% |
+| Training | 15,090 | 7,791 | 3,015 | 4,284 | 72.1% |
+
+These rows regroup the same answers by split. The official test split is the
+comparison point for other evaluations. The full corpus is a development
+replay, including refusals and truncated outputs. Earlier development also
+used the test cases. The training split was evaluated separately and no
+model was trained in this run.
+
+GroundLens 7.1.0 at commit `8cb549a` used `groundlens_fields_v1` with
+each complete response and its original source. QA included the question
+and retrieved passages. Summaries used the source document and data-to-text
+used the source JSON. Two local passes returned the same verdict for each
+response ID. Latencies are first-pass medians of local Rust verification
+after warm-up, excluding input serialization and transport.
+
+Across both splits, 2,611 annotated answers passed and 822 unannotated
+answers failed. Missing annotations do not guarantee factual correctness.
+The structured results and RAGTruth use different references, so combining
+them into one accuracy figure would obscure these differences.
 
 ## 7.1.0 policy bindings
 

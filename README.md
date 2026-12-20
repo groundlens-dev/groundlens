@@ -57,7 +57,7 @@
 
 <br>
 
-## Controlled verification across four public datasets
+## Controlled checks on structured data
 
 | Dataset | Checks | Correct automatic decisions | Incorrect automatic decisions | Sent to review | Median latency |
 |---|---:|---:|---:|---:|---:|
@@ -72,6 +72,18 @@
 > [FinQA](https://github.com/czyssrs/FinQA) uses four candidate answers per question for 336 single-step financial report questions from the development and test splits, with the operation and operands supplied.
 
 These checks use controlled claims and reference decisions. Only PASS and FAIL count as automatic decisions. REVIEW includes missing evidence and unsupported wording. The results describe these test cases and do not estimate accuracy on unrestricted model output.
+
+## Natural-language answers from RAGTruth
+
+| Task | Answers | Automatic matches | Automatic mismatches | Sent to review | Median latency |
+|---|---:|---:|---:|---:|---:|
+| Question answering | 5,934 | 4,243 | 1,472 | 219 | 0.604 ms |
+| Summarization | 5,658 | 3,710 | 1,788 | 160 | 0.677 ms |
+| Data-to-text | 6,198 | 1,368 | 173 | 4,657 | 1.470 ms |
+
+> **Source and interpretation.** [RAGTruth](https://github.com/ParticleMedia/RAGTruth/tree/main/dataset) contains 17,790 original answers from six models across 2,965 sources. This replay covers all 2,700 test and 15,090 training answers. A match means PASS without an annotated hallucination or FAIL with at least one annotated span. REVIEW is separate. A matching verdict alone cannot show whether GroundLens found the annotated passage.
+
+The field policy approved 9,962 answers, including 2,611 with annotated hallucinations. For data-to-text it approved none. These results measure agreement with human annotations on free text and should be read separately from the controlled checks above.
 
 [Benchmark methodology and limitations](https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md#how-to-interpret-the-710-results)
 
