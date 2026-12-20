@@ -10,11 +10,12 @@ use regex::Regex;
 use std::sync::LazyLock;
 
 pub(super) fn labels(answer: &str) -> Vec<Claim> {
-    // Require whole values. A colon within a priority is part of the value.
+    // A separator belongs to the label only between tokens. Preserve literal
+    // punctuation and stop before the next sentence or explicit predicate.
     static LABEL: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(concat!(
         r"(?i)\b(?:(?:(?:the |this |el |la )?(?:(?:issue|ticket)(?:'s|’s)? )?(?:current )?(?<key>status|priority|payment_status|company|empresa|estado|prioridad)\s*(?:[:=]|is\b|was\b|es\b)\s*",
-        r"(?<value>[\w-]+(?:(?::\s*| +)[\w-]+)*))|",
+        r"(?<value>[\w-]+(?:(?:['’]| */ *|:\s*| +)[\w-]+)*))|",
         r"(?:(?:the |this )?(?:issue|ticket) has (?<priority>[\w-]+(?:(?::\s*| +)[\w-]+)*) priority)|",
         r"(?:(?:the |this )?(?:issue key|ticket key|issue id|ticket id|issue|ticket|key|clave)\s*(?:[:=]|is\b|es\b)\s*(?<issue>[a-z][a-z0-9_]*-[0-9]+)))\b"
     )).unwrap()
@@ -106,7 +107,8 @@ fn named(answer: &str, m: regex::Match<'_>, key: &str, mut value: String) -> Cla
     }
     // Labels such as "Not Evaluated" may be real enum values. Only an
     // exact match resolves them. Otherwise the wording may be a negation.
-    let literal_only = JOIN.is_match(&value);
+    // A slash can also separate alternatives, e.g. Open/Closed.
+    let literal_only = JOIN.is_match(&value) || (key == "status" && value.contains('/'));
     let mut claim = field(m, &format!("/{key}"), value, ID);
     if literal_only {
         claim.attributes.insert("operation".into(), "literal_only".into());

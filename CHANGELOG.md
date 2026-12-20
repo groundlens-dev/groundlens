@@ -53,6 +53,12 @@ identical in the git tag and on PyPI.
 - Describe all five MCP tools with structured output schemas and distinguish
   raw execution traces from signed logs.
 
+### Fixed
+
+- Preserve internal apostrophes and slashes in structured labels such as
+  `Won't Fix / Obsolete`. A status with slash-separated alternatives needs
+  an exact match to pass. Missing evidence still goes to review.
+
 ### Changed
 
 - Use `time` for answer and run timestamps and remove the temporary
