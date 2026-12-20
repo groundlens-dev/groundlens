@@ -30,6 +30,10 @@ pub struct FieldBinding {
 #[serde(deny_unknown_fields)]
 pub struct Derived {
     pub template: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub financial_grammar: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reconcile: Option<std::collections::BTreeMap<String, Vec<String>>>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub aliases: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

@@ -196,12 +196,14 @@ The final decision is the worst of all of these and of every claim.
 
 ## The shipped policies
 
-Package versions and policy versions advance independently. In GroundLens 7.1,
+Package versions and policy versions advance independently. In GroundLens 7.1.0,
 select one of these four IDs. The calculation policy replaces normal claim
 extraction with a single statement for the full answer. Use it separately
 from the field policy. The two policies cover different input formats.
 
 - **`groundlens_calculations_v1`** (version 1.0.0) checks one [calculated answer](../guides/calculations.md) or elapsed interval.
+  Derived rules can [require context and reconcile totals](../guides/calculations.md#reconcile-totals).
+  An inconsistent source requires review before comparing the answer.
 - **`groundlens_fields_v1`** (version 1.4.0) adds datetime and structured checks
   for JSON sources. See [field checks and coverage limits](../design/field-verifiers.md).
 

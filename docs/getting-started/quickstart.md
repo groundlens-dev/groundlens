@@ -123,7 +123,7 @@ print(record.decision)     # REVIEW
 
 ## Check several answers in Python
 
-In GroundLens 7.1, validate a policy once and use it for all drafts in a batch.
+In GroundLens 7.1.0, validate a policy once and use it for all drafts in a batch.
 Each item has its own sources. The records are independent.
 
 ```python

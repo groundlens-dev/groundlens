@@ -35,6 +35,39 @@ only 40 automatic decisions (all correct rejections) and 560 reviews. We
 used this wording test to fix ISO date fragments being treated as amounts.
 It is a regression test. The pilot inputs are archived separately.
 
+### SEC financial regression checks
+
+The 7.1.0 development suite generated 304,248 checks from 29,246 calculations
+on 9,820 filings by 3,367 issuers outside the earlier pilots. We used the
+[SEC financial statement datasets](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets)
+for Q1 2022–2026 and Q2 2024–2025. The sample uses consolidated USD facts
+from annual 10-K filings with a December year-end bucket. That bucket cannot
+establish an exact date. Several tests reuse each calculation.
+
+| Controlled input | Checks | PASS | FAIL | REVIEW |
+|---|---:|---:|---:|---:|
+| Original wording | 58,492 | 29,246 | 29,246 | 0 |
+| Grouped amounts with changed text | 40,237 | 20,119 | 20,118 | 0 |
+| Reworded claims with financial grammar | 58,492 | 28,449 | 28,449 | 1,594 |
+| Missing operand, altered issuer, period or currency, or extra claim | 146,230 | 0 | 0 | 146,230 |
+| Published gross profit against two selected fields | 797 | 769 | 28 | 0 |
+
+We designed the grammar after seeing the four rewordings. Three are calculation
+claims. The fourth asserts what a company reported and remained under review.
+The first three rows pair computed amounts with deliberately altered amounts,
+with the grouping row restricted to strings that changed. These are regression
+counts on generated text, not accuracy estimates for unseen agent answers.
+
+The 28 discrepancies in the last row require investigation. A FAIL here
+means disagreement with the selected subtraction. It does not establish a
+filing error. Separately, we manually mapped statement lines for 18 cases
+with partial or mismatched inputs and enabled [reconciliation](examples/bindings/reconciliation.yaml).
+All 18 original selections went to review, including when the proposed answer
+matched the partial subtraction. After correcting the operands, all 18 published
+values passed and all 18 deliberately altered amounts failed. Withholding the
+breakdown sent all 18 to review. These 90 diagnostic checks are outside the table.
+The remaining ten discrepancies were not part of this reconciliation test.
+
 ## 7.0.0 field verification
 
 The field policy caught contradictions at known JSON paths. On long business

@@ -25,6 +25,7 @@ pub mod canonical;
 pub mod determinism;
 pub mod error;
 pub mod evidence;
+mod financial;
 pub mod graph;
 pub mod input;
 pub mod verifier;

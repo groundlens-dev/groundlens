@@ -5,14 +5,6 @@ All notable changes to GroundLens. The format follows
 uses [Semantic Versioning](https://semver.org/). One version per release,
 identical in the git tag and on PyPI.
 
-## [Unreleased]
-
-- Derived calculations can require exact string context at JSON pointers,
-  accept explicit sentence aliases and parse grouped answers with a declared
-  number format. Existing YAML policies retain canonical decimal parsing.
-  Rust callers constructing `Derived` literals must add `aliases: vec![]`,
-  `context: None` and `answer_format: None`.
-
 ## [7.1.0]
 
 ### Upgrade notes
@@ -22,6 +14,9 @@ identical in the git tag and on PyPI.
   instead of treating their components as independent amounts.
 - Rust callers constructing `Policy` literals must provide `field_map` and
   `derived` (empty by default) and `calculation_rounding` (default `None`).
+  Rust callers constructing `Derived` literals can use `aliases: vec![]`,
+  `context: None`, `answer_format: None`, `financial_grammar: false` and
+  `reconcile: None` for the default behavior.
   Existing YAML policies need no changes. Select
   `groundlens_calculations_v1` explicitly. Supply a trusted operation and
   operands or a supported month expression. The check does not infer a
@@ -31,11 +26,20 @@ identical in the git tag and on PyPI.
 - Signed record formats are unchanged. The engine version is included in
   the content hash, so a new check can have a different hash after upgrading.
   Existing signed records can still be verified offline.
-- The local MCP server exposes five tools with the 7.1 package. Clients
+- The local MCP server exposes five tools with the 7.1.0 package. Clients
   pinned to an earlier server keep their existing tool set until upgraded.
 
 ### Added
 
+- Check that selected totals match the exact sum of their declared components.
+  Missing or inconsistent inputs go to REVIEW under the calculation policy.
+  The evidence names the affected source pointers.
+- Accept a bounded English grammar for working capital, gross profit and
+  changes in current assets. Require a full match and preserve the unit,
+  financial period and rounding contract.
+- Bind issuer, period and currency using exact JSON string context, accept
+  explicit aliases and parse grouped answers in `en_us`, `de_de` or `fr_fr`
+  format. Source decimals retain their canonical representation.
 - Bind source fields with JSON pointers, check whole statements against
   trusted formulas and optionally round computed values using half-up or
   half-even decimal rounding. The resolved policy hash covers these settings.

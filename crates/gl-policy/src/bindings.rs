@@ -49,7 +49,25 @@ impl Policy {
             let t = &rule.template;
             let temporal =
                 matches!(rule.operation.as_str(), "days" | "calendar_days" | "hours" | "minutes" | "months");
+            let grammar = rule.financial_patterns();
+            let mut used = BTreeSet::new();
             if !enabled(arithmetic)
+                || (rule.financial_grammar && grammar.is_empty())
+                || rule.reconcile.as_ref().is_some_and(|checks| {
+                    temporal
+                        || checks.is_empty()
+                        || checks.iter().any(|(target, parts)| {
+                            (target != &rule.left && target != &rule.right)
+                                || parts.is_empty()
+                                || parts.iter().any(|p| {
+                                    !pointer(p)
+                                        || p == &rule.left
+                                        || p == &rule.right
+                                        || rule.context.as_ref().is_some_and(|ctx| ctx.contains_key(p))
+                                        || !used.insert(p)
+                                })
+                        })
+                })
                 || !(temporal
                     || matches!(
                         rule.operation.as_str(),
@@ -68,13 +86,13 @@ impl Policy {
                                 || value.trim().is_empty()
                         })
                 })
-                || std::iter::once(t).chain(&rule.aliases).any(|pattern| {
+                || std::iter::once(t).chain(&rule.aliases).chain(&grammar).any(|pattern| {
                     pattern.matches("{value}").count() != 1
                         || pattern.trim() == "{value}"
-                        || !seen.insert(pattern)
+                        || !seen.insert(pattern.clone())
                 })
             {
-                problems.push(format!("derived: invalid or duplicate calculation {t:?}; check templates, context, operation, pointers, rounding and arithmetic decision rules"));
+                problems.push(format!("derived: invalid or duplicate calculation {t:?}; check templates, financial_grammar, reconcile, context, operation, pointers, rounding and arithmetic decision rules"));
             }
         }
     }

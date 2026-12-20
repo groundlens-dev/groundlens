@@ -28,3 +28,25 @@ def test_bound_calculation_via_python_and_mcp():
         assert record.policy_hash == info["policy_hash"]
         assert row["content_hash"] == record.content_hash
         Record.from_json(json.dumps(row["record"])).verify()
+
+
+def test_reconciliation_via_python_and_mcp():
+    policy = (EXAMPLES / "reconciliation.yaml").read_text()
+    assert validate_policy(policy)["valid"]
+    source = {
+        "issuer": "Example", "year": "2025", "currency": "USD",
+        "revenue": 1200, "cost": 500,
+        "sales": {"external": 1100, "related": 100},
+        "expenses": {"direct": 400, "amortization": 100},
+    }
+    items = [
+        {"answer": f"Gross profit totaled {amount} USD.",
+         "sources": [json.dumps(dict(source, revenue=total))]}
+        for amount, total in [(700, 1200), (600, 1200), (600, 1100)]
+    ]
+    records = verify_batch(items, policy=policy)
+    assert [r.decision for r in records] == ["PASS", "FAIL", "REVIEW"]
+    result = tools.verify_batch(items, policy=policy)
+    for record, row in zip(records, result["results"], strict=True):
+        assert record.content_hash == row["content_hash"]
+        Record.from_json(json.dumps(row["record"])).verify()

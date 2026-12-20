@@ -222,3 +222,92 @@ fn overlapping_aliases_cannot_silently_change_the_value() {
     );
     check(&policy, CLAIM, ROW, Review);
 }
+
+const RECON: &str = include_str!("../../../examples/bindings/reconciliation.yaml");
+const INCOME: &str = r#"{"issuer":"Example","year":"2025","currency":"USD","revenue":1200,"cost":500,"sales":{"external":1100,"related":100},"expenses":{"direct":400,"amortization":100}}"#;
+const PROFIT: &str = "Gross profit amounted to 700 USD.";
+
+#[test]
+fn reconcile_totals_before_judging_the_claim() {
+    check(RECON, PROFIT, INCOME, Pass);
+    check(RECON, "Gross profit: 701 USD.", INCOME, Fail);
+    let signed = INCOME.replace("1100", "1300").replace("related\":100", "related\":-100");
+    check(RECON, PROFIT, &signed, Pass);
+    let partial = INCOME.replace("1200", "100");
+    for answer in ["Gross profit was -400 USD.", PROFIT] {
+        let c = verify(&request(RECON, answer, &partial)).unwrap().content;
+        assert_eq!(c.outcome.decision, Review);
+        assert!(c.graph.evidence[0].rationale.contains("/sales/related"));
+    }
+    for bad in [
+        INCOME.replace("amortization", "other"),
+        INCOME.replace("400", "401"),
+        INCOME.replace("1100", "null"),
+        INCOME.replace("1100", "1100.1"),
+        INCOME.replace("1100", "true"),
+        INCOME.replace("1100", "1100, \"external\":1100"),
+        INCOME.replace("500", "null"),
+    ] {
+        check(RECON, PROFIT, &bad, Review);
+    }
+    let cents = INCOME.replace("1100", "\"1099.995\"").replace("related\":100", "related\":\"100.005\"");
+    check(RECON, PROFIT, &cents, Pass);
+    check(RECON, PROFIT, &cents.replace("100.005", "100.004"), Review);
+}
+#[test]
+fn financial_grammar_preserves_metric_units_period_and_scope() {
+    for s in [
+        "The company reported gross profit of 700 USD.",
+        "Gross profit was not 700 USD.",
+        "Gross profit totaled 700 EUR.",
+        "Net profit totaled 700 USD.",
+        "Gross profit totaled 700 USD. Approved.",
+        "Gross profit totaled about 700 USD.",
+    ] {
+        check(RECON, s, INCOME, Review);
+    }
+    let policy = FINANCE
+        .replace("Working capital at December 31, 2024 was", "At year-end 2024, working capital stood at")
+        .replace("    operation:", "    financial_grammar: true\n    operation:");
+    let src = r#"{"AssetsCurrent20241231":120,"LiabilitiesCurrent20241231":70,"AssetsCurrent20231231":100}"#;
+    for s in [
+        "Working capital totaled 50 USD at the end of 2024.",
+        "Between year-end 2023 and year-end 2024, the change in current assets was 20 USD.",
+        "Year-over-year growth in current assets for 2024 was 20% (rounded to two decimal places).",
+    ] {
+        check(&policy, s, src, Pass);
+        check(&policy, &s.replace("2024", "2025"), src, Review);
+    }
+    check(&policy, "Working capital was 55 USD at year-end 2024.", src, Fail);
+    check(
+        &policy,
+        "From year-end 2024 to year-end 2023, the change in current assets was 20 USD.",
+        src,
+        Review,
+    );
+    check(&policy, "Year-over-year growth in current assets for 2024 was 20%.", src, Review);
+    check(&policy, "Working capital was 50 USD at December 31, 2024.", src, Review);
+    check(
+        &policy.replace("financial_grammar: true", "financial_grammar: false"),
+        "Working capital totaled 50 USD at the end of 2024.",
+        src,
+        Review,
+    );
+}
+#[test]
+fn lint_reconciliation_and_grammar() {
+    for bad in [
+        RECON.replace("/sales/related", "/sales/external"),
+        RECON.replace("/sales/related", "/expenses/direct"),
+        RECON.replace("/sales/related", "/cost"),
+        RECON.replace("/sales/related", "/issuer"),
+        RECON.replace("/sales/related", "not-a-pointer"),
+        RECON.replace("/cost: [", "/other: ["),
+        RECON.replace("[/sales/external, /sales/related]", "[]"),
+        RECON.replace("Gross profit", "Net income"),
+        RECON.replace("subtract", "add"),
+        RECON.replace("    operation:", "    aliases: ['Gross profit totaled {value} USD.']\n    operation:"),
+    ] {
+        assert!(!policy_lint(&bad).unwrap().1.is_empty(), "{bad}");
+    }
+}

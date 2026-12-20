@@ -89,10 +89,14 @@ fn captures<'a, 'r>(rule: &'r Derived, text: &'a str) -> impl Iterator<Item = &'
 where
     'a: 'r,
 {
-    std::iter::once(&rule.template).chain(&rule.aliases).filter_map(move |template| {
+    let parse = move |template: &str| {
         let (start, end) = template.split_once("{value}")?;
         text.trim().strip_prefix(start)?.strip_suffix(end)
-    })
+    };
+    std::iter::once(&rule.template)
+        .chain(&rule.aliases)
+        .filter_map(move |s| parse(s))
+        .chain(rule.financial_patterns().into_iter().filter_map(move |s| parse(&s)))
 }
 
 // Only the answer is localized. Operands always use canonical decimals.
@@ -140,6 +144,9 @@ impl Arithmetic {
             .any(|r| r.context.is_some() || !r.aliases.is_empty() || r.answer_format.is_some())
         {
             verifier.info.version = "1.2.0".into();
+        }
+        if verifier.rules.iter().any(|r| r.financial_grammar || r.reconcile.is_some()) {
+            verifier.info.version = "1.3.0".into();
         }
         verifier
     }
@@ -189,6 +196,35 @@ impl Arithmetic {
                 _ => None,
             }
         };
+        if let Some(checks) = &rule.reconcile {
+            let amount = |p: &str| read(p).and_then(|s| decimal(&s));
+            for (target, parts) in checks {
+                let mut sum = 0_i128;
+                for path in parts {
+                    let Some(next) = amount(path).and_then(|v| sum.checked_add(v)) else {
+                        receipt.notes.push(format!(
+                            "Reconciliation: missing or invalid component {path} for {target}"
+                        ));
+                        return None;
+                    };
+                    sum = next;
+                }
+                let Some(total) = amount(target) else {
+                    receipt.notes.push(format!("Reconciliation: missing or invalid total {target}"));
+                    return None;
+                };
+                if total != sum {
+                    receipt.notes.push(format!(
+                        "Reconciliation: {target} is {}, but {} sum to {}",
+                        display(total),
+                        parts.join(" + "),
+                        display(sum)
+                    ));
+                    return None;
+                }
+                receipt.notes.push(format!("Reconciled {target} = {} = {}", parts.join(" + "), display(sum)));
+            }
+        }
         let op = if rule.operation == "calendar_days" { "days" } else { &rule.operation };
         let normalized = normalize(candidate, rule.answer_format)?;
         let candidate = normalized.as_str();
@@ -292,10 +328,9 @@ impl Verifier for Arithmetic {
         let (result, rationale) = match evaluation {
             Some((true, why)) => (EvidenceResult::Supported, why),
             Some((false, why)) => (EvidenceResult::Contradicted, why),
-            None if receipt
-                .notes
-                .last()
-                .is_some_and(|n| n.starts_with("Missing or mismatched context at ")) =>
+            None if receipt.notes.last().is_some_and(|n| {
+                n.starts_with("Missing or mismatched context at ") || n.starts_with("Reconciliation:")
+            }) =>
             {
                 (EvidenceResult::Unsupported, receipt.notes.last().cloned().unwrap_or_default())
             }

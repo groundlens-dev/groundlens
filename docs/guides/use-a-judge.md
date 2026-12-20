@@ -1,10 +1,10 @@
 # Use a judge
 
 The exact checks catch a figure that is wrong, recomputed wrongly, taken from
-outside the scope, or of another kind than the question asked. They do not
-catch a correct-looking figure taken from the wrong row of the right table, or
-a sentence that says something the passages never said. For that you need a
-model that reads. GroundLens calls it the **judge**.
+outside the scope, or of another kind than the question asked. A [reconciliation rule](calculations.md#reconcile-totals)
+can catch a subtotal used as a total when the breakdown is available.
+Choosing the right row from free text or checking a claim beyond the supplied
+fields may require a model that reads. GroundLens calls it the **judge**.
 
 GroundLens does not ship a model. You pass the client you already use, and
 GroundLens sends it one fixed prompt per answer, but only when the exact checks
