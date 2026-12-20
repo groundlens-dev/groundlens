@@ -57,6 +57,24 @@
 
 <br>
 
+## Controlled verification across four public datasets
+
+| Dataset | Checks | Correct automatic decisions | Incorrect automatic decisions | Sent to review | Median latency |
+|---|---:|---:|---:|---:|---:|
+| SEC | 1,000,000 | 382,260 | 0 | 617,740 | 0.164 ms |
+| Public Jira | 200,000 | 128,000 | 0 | 72,000 | 0.170 ms |
+| NYC 311 | 200,000 | 128,000 | 0 | 72,000 | 0.259 ms |
+| FinQA | 1,344 | 1,344 | 0 | 0 | 0.102 ms |
+
+> **Sources and sampling.** [SEC](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets) uses ten variants of each of 100,000 calculations from 79,241 annual 10-K and quarterly 10-Q filings in the U.S. Securities and Exchange Commission’s financial statement datasets.
+> [Public Jira](https://doi.org/10.5281/zenodo.15719919) uses one claim per issue from 50,000 tickets each in the Apache, Jira, Mojang and Red Hat collections of *The Public Jira Dataset*.
+> [NYC 311](https://data.cityofnewyork.us/d/erm2-nwe9) uses one claim per closed service request from New York City’s open data portal, sampled in January and July of 2021–2025.
+> [FinQA](https://github.com/czyssrs/FinQA) uses four candidate answers per question for 336 single-step financial report questions from the development and test splits, with the operation and operands supplied.
+
+These checks use controlled claims and reference decisions. Only PASS and FAIL count as automatic decisions. REVIEW includes missing evidence and unsupported wording. The results describe these test cases and do not estimate accuracy on unrestricted model output.
+
+[Benchmark methodology and limitations](https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md#how-to-interpret-the-710-results)
+
 ## Quick start
 
 Python 3.10 or later. The base package runs locally without a model, API key or additional Python dependencies.
@@ -547,9 +565,9 @@ You can contact the developer at javier@groundlens.dev
 
 <br>
 
-## Measured on
+## Historical FinQA baseline
 
-The header reports the **6.0.5 FinQA baseline** under the default policy, without a judge.
+The header shows a separate **6.0.5 FinQA baseline** on model answers under the default policy, without a judge.
 Of 189 answers, 60 were held for review or rejected, including 17 of the 22 wrong answers.
 Five of the 129 answers that passed were wrong. Median verification latency was 10.6 ms.
 The [benchmark report](https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md#605-baseline)

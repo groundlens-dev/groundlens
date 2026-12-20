@@ -1,8 +1,61 @@
 # GroundLens benchmarks
 
+- [7.1.0 controlled verification](#controlled-verification-across-four-public-datasets) covers SEC, Public Jira, NYC 311 and FinQA.
 - [7.1.0 policy bindings](#710-policy-bindings) covers controlled NYC 311 and SEC statements.
 - [7.0.0 field verification](#700-field-verification) covers RAGTruth and controlled Jira probes.
 - [6.0.5 baseline](#605-baseline) reports results on six datasets, including FinQA and LLM-AggreFact.
+
+## Controlled verification across four public datasets
+
+| Dataset | Checks | Correct automatic decisions | Incorrect automatic decisions | Sent to review | Median latency |
+|---|---:|---:|---:|---:|---:|
+| SEC | 1,000,000 | 382,260 | 0 | 617,740 | 0.164 ms |
+| Public Jira | 200,000 | 128,000 | 0 | 72,000 | 0.170 ms |
+| NYC 311 | 200,000 | 128,000 | 0 | 72,000 | 0.259 ms |
+| FinQA | 1,344 | 1,344 | 0 | 0 | 0.102 ms |
+
+> **Sources and sampling.** [SEC](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets) uses ten variants of each of 100,000 calculations from 79,241 annual 10-K and quarterly 10-Q filings in the U.S. Securities and Exchange Commission’s financial statement datasets.
+> [Public Jira](https://doi.org/10.5281/zenodo.15719919) uses one claim per issue from 50,000 tickets each in the Apache, Jira, Mojang and Red Hat collections of *The Public Jira Dataset*.
+> [NYC 311](https://data.cityofnewyork.us/d/erm2-nwe9) uses one claim per closed service request from New York City’s open data portal, sampled in January and July of 2021–2025.
+> [FinQA](https://github.com/czyssrs/FinQA) uses four candidate answers per question for 336 single-step financial report questions from the development and test splits, with the operation and operands supplied.
+
+These checks use controlled claims and reference decisions. Only PASS and FAIL count as automatic decisions. REVIEW includes missing evidence and unsupported wording. The results describe these test cases and do not estimate accuracy on unrestricted model output.
+
+### How to interpret the 7.1.0 results
+
+These are development and regression tests. Each row uses a task-specific policy.
+Latency is the median time per local Rust verification after warm-up, excluding
+data preparation and transport. Runs used the release build on macOS ARM64.
+No model was called. Timings reflect the workload and machine load during each run.
+
+- **SEC.** The financial calculation run used 21 quarterly archives from 2019–2026
+  and 7,554 issuers. It predates the status punctuation fix. Each calculation
+  has six candidate answers across three wording styles and four controls.
+  Of the reviews, 426,610 were required by the test conditions and 191,130
+  had computable answers outside the accepted wording. The separate comparison
+  with figures reported in filings is outside this table.
+- **Public Jira and NYC 311.** Each sample contains 200,000 distinct records
+  with 80,000 supported statements, 80,000 contradictions and 40,000 incomplete
+  inputs. Both returned 64,000 PASS and 64,000 FAIL. In each sample all 40,000
+  incomplete inputs went to review, as did 32,000 otherwise decidable paraphrases.
+  The identical counts reflect the common test design. Both runs reproduced
+  every decision on a second pass.
+- **Jira selection.** We sampled from an initial segment of the anonymized archive
+  after excluding earlier pilot keys. The field policy checked identifiers,
+  status, update dates and compound claims. Twelve false rejections in the
+  original run involved the status `Won't Fix / Obsolete`. Preserving punctuation
+  restored nine supported claims to PASS and three incomplete claims to REVIEW.
+- **NYC selection.** We sampled 20,000 requests per month from the first 50,000
+  closed requests ordered by ID for each selected month, excluding pilot IDs
+  and negative intervals. The [service policy](examples/bindings/service.yaml)
+  checked creation and closure dates, status and elapsed calendar days across
+  17 agencies. The punctuation fix changed no NYC decisions.
+- **FinQA.** The calculation policy checked 183 test and 153 development questions
+  with a reference addition or subtraction. Each contributed the correct result
+  and three distractors. Retrieval and formula selection were supplied upstream.
+
+For natural model answers and human annotations, see the separate
+[RAGTruth evaluation](#ragtruth--2700-test-answers).
 
 ## 7.1.0 policy bindings
 

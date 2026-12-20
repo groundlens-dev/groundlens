@@ -356,3 +356,20 @@ fn attribution_is_not_a_business_assertion() {
         .iter()
         .any(|e| e.receipt.notes.contains(&"/review_info/0/review_text".to_string())));
 }
+
+#[test]
+fn status_punctuation_preserves_the_complete_value_and_adjacent_claims() {
+    for label in ["Won't Fix / Obsolete", "Won’t Fix / Obsolete", "Won't Fix", "Done/Archived"] {
+        let doc = format!(r#"{{"status":"{label}","created_at":"2021-06-11"}}"#);
+        let answer = format!("Status: {label}.");
+        check(&answer, &doc, Pass);
+        check(&format!("{answer} Created on 2021-06-11."), &doc, Pass);
+        check(&format!("{answer} Created on 2021-06-12."), &doc, Fail);
+        check(&format!("{answer} Created on 2021-06-11."), &format!(r#"{{"status":"{label}"}}"#), Review);
+        check(&format!("{answer} A manager signed off."), &doc, Review);
+    }
+    check("Status: Won't Fix.", r#"{"status":"Won"}"#, Fail);
+    check("Status: Open/Closed.", r#"{"status":"Open"}"#, Review);
+    check("Status: Open / Closed.", r#"{"status":"Closed"}"#, Review);
+    check("Status: Won't Fix / Obsolete.", r#"{"fields":{"status":{"name":"Won't Fix / Obsolete"}}}"#, Pass);
+}
