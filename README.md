@@ -57,35 +57,35 @@
 
 <br>
 
-## Controlled checks on structured data
+<div align="center">
 
-| Dataset | Checks | Correct automatic decisions | Incorrect automatic decisions | Sent to review | Median latency |
-|---|---:|---:|---:|---:|---:|
-| SEC | 1,000,000 | 382,260 | 0 | 617,740 | 0.164 ms |
-| Public Jira | 200,000 | 128,000 | 0 | 72,000 | 0.170 ms |
-| NYC 311 | 200,000 | 128,000 | 0 | 72,000 | 0.259 ms |
-| FinQA | 1,344 | 1,344 | 0 | 0 | 0.102 ms |
+<p align="center"><sub>Works with</sub><br><br>
 
-> **Sources and sampling.** [SEC](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets) uses ten variants of each of 100,000 calculations from 79,241 annual 10-K and quarterly 10-Q filings in the U.S. Securities and Exchange Commission’s financial statement datasets.
-> [Public Jira](https://doi.org/10.5281/zenodo.15719919) uses one claim per issue from 50,000 tickets each in the Apache, Jira, Mojang and Red Hat collections of *The Public Jira Dataset*.
-> [NYC 311](https://data.cityofnewyork.us/d/erm2-nwe9) uses one claim per closed service request from New York City’s open data portal, sampled in January and July of 2021–2025.
-> [FinQA](https://github.com/czyssrs/FinQA) uses four candidate answers per question for 336 single-step financial report questions from the development and test splits, with the operation and operands supplied.
+</p>
 
-These checks use controlled claims and reference decisions. Only PASS and FAIL count as automatic decisions. REVIEW includes missing evidence and unsupported wording. The results describe these test cases and do not estimate accuracy on unrestricted model output.
+<a href="#langfuse"><picture>
+  <source srcset="https://github.com/langfuse/langfuse/blob/8c2cdc7bff426524d636f3081d38ab3bcb3bf10a/web/public/langfuse-by-clickhouse-white.svg">
+  <img src="https://github.com/langfuse/langfuse/blob/8c2cdc7bff426524d636f3081d38ab3bcb3bf10a/web/public/langfuse-by-clickhouse-white.svg" height="32" alt="Langfuse">
+</picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="#grafana-and-opentelemetry"><img src="https://raw.githubusercontent.com/grafana/grafana/main/public/img/grafana_icon.svg" height="30" alt="Grafana"></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="#mcp"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/logo/dark.svg">
+  <img src="https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/logo/light.svg" height="26" alt="Model Context Protocol">
+</picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
+<a href="#openclaw"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/openclaw-dark.png">
+  <img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/openclaw-light.png" height="30" alt="OpenClaw">
+</picture></a>
 
-## Natural-language answers from RAGTruth
+<br><br>
 
-| Task | Answers | Automatic matches | Automatic mismatches | Sent to review | Median latency |
-|---|---:|---:|---:|---:|---:|
-| Question answering | 5,934 | 4,243 | 1,472 | 219 | 0.604 ms |
-| Summarization | 5,658 | 3,710 | 1,788 | 160 | 0.677 ms |
-| Data-to-text | 6,198 | 1,368 | 173 | 4,657 | 1.470 ms |
+<a href="https://cursor.com/en/install-mcp?name=groundlens&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-cursor.svg" width="184" height="36" alt="Add GroundLens to Cursor"></a>&nbsp;
+<a href="https://vscode.dev/redirect/mcp/install?name=groundlens&amp;config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-vscode.svg" width="184" height="36" alt="Install GroundLens in VS Code"></a>&nbsp;
+<a href="#mcp"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-claude-code.svg" width="184" height="36" alt="GroundLens setup instructions for Claude Code"></a>
 
-> **Source and interpretation.** [RAGTruth](https://github.com/ParticleMedia/RAGTruth/tree/main/dataset) contains 17,790 original answers from six models across 2,965 sources. This replay covers all 2,700 test and 15,090 training answers. A match means PASS without an annotated hallucination or FAIL with at least one annotated span. REVIEW is separate. A matching verdict alone cannot show whether GroundLens found the annotated passage.
+</div>
 
-The field policy approved 9,962 answers, including 2,611 with annotated hallucinations. For data-to-text it approved none. These results measure agreement with human annotations on free text and should be read separately from the controlled checks above.
-
-[Benchmark methodology and limitations](https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md#how-to-interpret-the-710-results)
+<br>
 
 ## Quick start
 
@@ -128,47 +128,61 @@ claims requiring interpretation to a reviewer or a separate judge.
 
 <div align="center">
 
-<br>
-
-<p align="center"><sub>Works with</sub><br><br>
-
-</p>
-
-<a href="#langfuse"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://langfuse.com/langfuse_logo_white.svg">
-  <img src="https://langfuse.com/langfuse_logo.svg" height="32" alt="Langfuse">
-</picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="#grafana-and-opentelemetry"><img src="https://raw.githubusercontent.com/grafana/grafana/main/public/img/grafana_icon.svg" height="30" alt="Grafana"></a>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="#mcp"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/logo/dark.svg">
-  <img src="https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/logo/light.svg" height="26" alt="Model Context Protocol">
-</picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="#openclaw"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/openclaw-dark.png">
-  <img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/openclaw-light.png" height="30" alt="OpenClaw">
-</picture></a>
-
 <br><br>
-
-<a href="https://cursor.com/en/install-mcp?name=groundlens&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-cursor.svg" width="184" height="36" alt="Add GroundLens to Cursor"></a>&nbsp;
-<a href="https://vscode.dev/redirect/mcp/install?name=groundlens&amp;config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-vscode.svg" width="184" height="36" alt="Install GroundLens in VS Code"></a>&nbsp;
-<a href="#mcp"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-claude-code.svg" width="184" height="36" alt="GroundLens setup instructions for Claude Code"></a>
-
-<br>
-
-<br>
-
+<a href="#langfuse"><picture>
+  <source srcset="https://github.com/langfuse/langfuse/blob/8c2cdc7bff426524d636f3081d38ab3bcb3bf10a/web/public/langfuse-by-clickhouse-white.svg">
+  <img src="https://github.com/langfuse/langfuse/blob/8c2cdc7bff426524d636f3081d38ab3bcb3bf10a/web/public/langfuse-by-clickhouse-white.svg" height="32" alt="Langfuse">
+  
 <img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/langfuse.gif" alt="Langfuse: the GroundLens checks of a credit assistant filtered by level, a FAIL opened with its reasons, its score and the duration of each verifier." width="100%">
 
 </div>
 
 <br>
 
+## Bench
+
+### Controlled checks on structured data
+
+| Dataset | Checks | Correct automatic decisions | Incorrect automatic decisions | Sent to review | Median latency |
+|---|---:|---:|---:|---:|---:|
+| SEC<sup>1></sup> | 1,000,000 | 382,260 | 0 | 617,740 | 0.164 ms |
+| Public Jira<sup>2</sup> | 200,000 | 128,000 | 0 | 72,000 | 0.170 ms |
+| NYC 311<sup>3</sup> | 200,000 | 128,000 | 0 | 72,000 | 0.259 ms |
+| FinQA<sup>4</sup> | 1,344 | 1,344 | 0 | 0 | 0.102 ms |
+
+> **Sources and sampling.** [SEC<sup>1</sup>](https://www.sec.gov/data-research/sec-markets-data/financial-statement-data-sets) uses ten variants of each of 100,000 calculations from 79,241 annual 10-K and quarterly 10-Q filings in the U.S. Securities and Exchange Commission’s financial statement datasets.
+> [Public Jira<sup>2</sup>](https://doi.org/10.5281/zenodo.15719919) uses one claim per issue from 50,000 tickets each in the Apache, Jira, Mojang and Red Hat collections of *The Public Jira Dataset*.
+> [NYC 311<sup>3</sup>](https://data.cityofnewyork.us/d/erm2-nwe9) uses one claim per closed service request from New York City’s open data portal, sampled in January and July of 2021–2025.
+> [FinQA<sup>4</sup>](https://github.com/czyssrs/FinQA) uses four candidate answers per question for 336 single-step financial report questions from the development and test splits, with the operation and operands supplied.
+
+<br>
+
+> [!NOTE]
+> These checks use controlled claims and reference decisions. Only PASS and FAIL count as automatic decisions. REVIEW includes missing evidence and unsupported wording. The results describe these test cases and do not estimate accuracy on unrestricted model output.
+
+<br>
+
+### Natural-language answers from RAGTruth
+
+| Task | Answers | Automatic matches | Automatic mismatches | Sent to review | Median latency |
+|---|---:|---:|---:|---:|---:|
+| Question answering | 5,934 | 4,243 | 1,472 | 219 | 0.604 ms |
+| Summarization | 5,658 | 3,710 | 1,788 | 160 | 0.677 ms |
+| Data-to-text | 6,198 | 1,368 | 173 | 4,657 | 1.470 ms |
+
+> **Source and interpretation.** [RAGTruth](https://github.com/ParticleMedia/RAGTruth/tree/main/dataset) contains 17,790 original answers from six models across 2,965 sources. This replay covers all 2,700 test and 15,090 training answers. A match means PASS without an annotated hallucination or FAIL with at least one annotated span. REVIEW is separate. A matching verdict alone cannot show whether GroundLens found the annotated passage.
+
+<br>
+
+> [!NOTE]
+> The field policy approved 9,962 answers, including 2,611 with annotated hallucinations. For data-to-text it approved none. These results measure agreement with human annotations on free text and should be read separately from the controlled checks above.
+
+<br>
+
 ## Verify a calculation with GroundLens 7.1.0
 
-These examples require the 7.1.0 code on this branch. Check the
-[installed version](https://groundlens.readthedocs.io/en/latest/getting-started/installation.html)
-before using the calculation or batch APIs. The package on PyPI can lag behind this branch.
+> [!IMPORTANT]
+> These examples require the 7.1.0 code on this branch. Check the [installed version](https://groundlens.readthedocs.io/en/latest/getting-started/installation.html) before using the calculation or batch APIs. The package on PyPI can lag behind this branch.
 
 An agent reports an increase of 94. The ledger contains only the two balances.
 Supply the operation and both amounts in the same unit from a trusted source.
@@ -210,6 +224,8 @@ statements. The application supplies the accounting breakdown.
 
 A batch checks 1–32 independent drafts under one policy. Python returns signed records in input order.
 Each item has its own sources. The records do not form a chain.
+
+<br>
 
 ## Store a signed record
 
@@ -407,12 +423,14 @@ judge:
   contradicted: REVIEW   # or FAIL
   unsupported: REVIEW
 ```
+> [!TIP]
+> The judge can escalate, never pass. It labels each sentence `supported`, `unsupported`, `contradicted` or `uncertain`. `supported` resolves nothing on its own, so a judge that is wrong, or that a passage has talked into agreeing, cannot let through an answer the exact checks fail. A timeout, an error or a malformed reply is `REVIEW`.
 
-**The judge can escalate, never pass.** It labels each sentence `supported`, `unsupported`, `contradicted` or `uncertain`. `supported` resolves nothing on its own, so a judge that is wrong, or that a passage has talked into agreeing, cannot let through an answer the exact checks fail. A timeout, an error or a malformed reply is `REVIEW`.
+> [!TIP]
+> You see exactly what it is sent. One prompt per answer, from a fixed template (`groundlens.judge/1`): what PASS means for you, the scope, the question, the answer and every passage with its provenance. Passages sit between markers they cannot contain, so text inside them is data, not instructions. `groundlens judge show-template` prints the exact prompt before anything is sent anywhere.
 
-**You see exactly what it is sent.** One prompt per answer, from a fixed template (`groundlens.judge/1`): what PASS means for you, the scope, the question, the answer and every passage with its provenance. Passages sit between markers they cannot contain, so text inside them is data, not instructions. `groundlens judge show-template` prints the exact prompt before anything is sent anywhere.
-
-**The record keeps the trail.** The template id, the hash of the prompt, the model the provider says answered and the hash of its reply, with each sentence's label, the passages it cited and its one-line reason. In Langfuse the judge appears as a `generation`, next to your own model calls.
+> [!TIP]
+>The record keeps the trail. The template id, the hash of the prompt, the model the provider says answered and the hash of its reply, with each sentence's label, the passages it cited and its one-line reason. In Langfuse the judge appears as a `generation`, next to your own model calls.
 
 <br>
 
@@ -576,14 +594,6 @@ Apache-2.0, all of it: engine, checks, policies, connectors, command line and MC
 You can contact the developer at javier@groundlens.dev
 
 <br>
-
-## Historical FinQA baseline
-
-The header shows a separate **6.0.5 FinQA baseline** on model answers under the default policy, without a judge.
-Of 189 answers, 60 were held for review or rejected, including 17 of the 22 wrong answers.
-Five of the 129 answers that passed were wrong. Median verification latency was 10.6 ms.
-The [benchmark report](https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md#605-baseline)
-describes the dataset, labels and uncertainty. These figures predate the 7.1.0 calculation policy.
 
 <div align="center">
 
