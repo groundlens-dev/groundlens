@@ -160,6 +160,9 @@ The caller selects the trusted rows, units and operation. A custom policy can
 map JSON fields, bind a statement to a formula and set decimal rounding.
 See the [service](https://github.com/groundlens-dev/groundlens/blob/main/examples/bindings/service.yaml)
 and [finance](https://github.com/groundlens-dev/groundlens/blob/main/examples/bindings/financial.yaml) examples.
+For financial statements, [bind the issuer, balance date and currency](examples/bindings/scoped.yaml)
+before checking the amount. The rule can also specify accepted wording and number formatting.
+
 [See all operations and date examples](https://groundlens.readthedocs.io/en/latest/guides/calculations.html).
 
 A batch checks 1–32 independent drafts under one policy. Python returns signed records in input order.

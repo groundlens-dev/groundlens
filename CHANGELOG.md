@@ -7,6 +7,12 @@ identical in the git tag and on PyPI.
 
 ## [Unreleased]
 
+- Derived calculations can require exact string context at JSON pointers,
+  accept explicit sentence aliases and parse grouped answers with a declared
+  number format. Existing YAML policies retain canonical decimal parsing.
+  Rust callers constructing `Derived` literals must add `aliases: vec![]`,
+  `context: None` and `answer_format: None`.
+
 ## [7.1.0]
 
 ### Upgrade notes

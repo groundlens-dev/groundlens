@@ -4,7 +4,7 @@
 
 //! A single calculated answer, with the operation bound independently of the answer.
 mod elapsed;
-use gl_core::bindings::{CalculationRounding, Derived, RoundingMode};
+use gl_core::bindings::{AnswerFormat, CalculationRounding, Derived, RoundingMode};
 use gl_core::{
     Claim, ClaimKind, Determinism, Evidence, EvidenceResult, Receipt, Result, Score, Span, VerificationInput,
     Verifier, VerifierInfo, VerifierKind,
@@ -82,8 +82,50 @@ fn display(value: i128) -> String {
 
 /// The policy binds the entire statement. Only the scalar can vary.
 pub fn capture<'a>(rule: &Derived, text: &'a str) -> Option<&'a str> {
-    let (start, end) = rule.template.split_once("{value}")?;
-    text.trim().strip_prefix(start)?.strip_suffix(end)
+    captures(rule, text).next()
+}
+
+fn captures<'a, 'r>(rule: &'r Derived, text: &'a str) -> impl Iterator<Item = &'a str> + 'r
+where
+    'a: 'r,
+{
+    std::iter::once(&rule.template).chain(&rule.aliases).filter_map(move |template| {
+        let (start, end) = template.split_once("{value}")?;
+        text.trim().strip_prefix(start)?.strip_suffix(end)
+    })
+}
+
+// Only the answer is localized. Operands always use canonical decimals.
+fn normalize(text: &str, format: Option<AnswerFormat>) -> Option<String> {
+    let (group, point) = match format {
+        None => return Some(text.to_owned()),
+        Some(AnswerFormat::EnUs) => (',', '.'),
+        Some(AnswerFormat::DeDe) => ('.', ','),
+        Some(AnswerFormat::FrFr) => ('\u{202f}', ','),
+    };
+    let unsigned = text.strip_prefix('-').unwrap_or(text);
+    let (whole, fraction) = unsigned.split_once(point).map_or((unsigned, None), |(a, b)| (a, Some(b)));
+    let mut parts = whole.split(group);
+    let first = parts.next()?;
+    if first.is_empty()
+        || !first.bytes().all(|b| b.is_ascii_digit())
+        || (whole.contains(group) && (first.len() > 3 || first.starts_with('0')))
+        || parts.any(|g| g.len() != 3 || !g.bytes().all(|b| b.is_ascii_digit()))
+    {
+        return None;
+    }
+    let mut value = whole.replace(group, "");
+    if text.starts_with('-') {
+        value.insert(0, '-');
+    }
+    if let Some(f) = fraction {
+        if f.is_empty() || !f.bytes().all(|b| b.is_ascii_digit()) {
+            return None;
+        }
+        value.push('.');
+        value.push_str(f);
+    }
+    Some(value)
 }
 
 impl Arithmetic {
@@ -91,6 +133,13 @@ impl Arithmetic {
         let mut verifier = Self { rounding, rules, ..Self::default() };
         if verifier.rounding.is_some() || !verifier.rules.is_empty() {
             verifier.info.version = "1.1.0".into();
+        }
+        if verifier
+            .rules
+            .iter()
+            .any(|r| r.context.is_some() || !r.aliases.is_empty() || r.answer_format.is_some())
+        {
+            verifier.info.version = "1.2.0".into();
         }
         verifier
     }
@@ -110,7 +159,7 @@ impl Arithmetic {
             };
             return calculate(c, question, answer, self.rounding);
         }
-        let mut matches = self.rules.iter().filter_map(|r| capture(r, answer).map(|v| (r, v)));
+        let mut matches = self.rules.iter().flat_map(|r| captures(r, answer).map(move |v| (r, v)));
         let (rule, candidate) = matches.next()?;
         if matches.next().is_some() || !question.is_empty() {
             return None;
@@ -120,6 +169,15 @@ impl Arithmetic {
             return None;
         }
         let doc: serde_json::Value = serde_json::from_str(source).ok()?;
+        if let Some(ctx) = &rule.context {
+            for (path, expected) in ctx {
+                if doc.pointer(path).and_then(serde_json::Value::as_str) != Some(expected.as_str()) {
+                    receipt.notes.push(format!("Missing or mismatched context at {path}"));
+                    return None;
+                }
+                receipt.notes.push(format!("Matched context at {path}"));
+            }
+        }
         let read = |path: &str| {
             let raw = doc.pointer(path)?;
             if rule.operation == "calendar_days" {
@@ -132,6 +190,8 @@ impl Arithmetic {
             }
         };
         let op = if rule.operation == "calendar_days" { "days" } else { &rule.operation };
+        let normalized = normalize(candidate, rule.answer_format)?;
+        let candidate = normalized.as_str();
         decimal(candidate)?;
         let c = Calculation { operation: op.into(), left: read(&rule.left)?, right: read(&rule.right)? };
         let (matched, reason) = calculate(c, "", candidate, rule.rounding)?;
@@ -232,6 +292,13 @@ impl Verifier for Arithmetic {
         let (result, rationale) = match evaluation {
             Some((true, why)) => (EvidenceResult::Supported, why),
             Some((false, why)) => (EvidenceResult::Contradicted, why),
+            None if receipt
+                .notes
+                .last()
+                .is_some_and(|n| n.starts_with("Missing or mismatched context at ")) =>
+            {
+                (EvidenceResult::Unsupported, receipt.notes.last().cloned().unwrap_or_default())
+            }
             None => (
                 EvidenceResult::Unsupported,
                 "Need one in-scope calculation, compatible question and scalar answer with an exact result"

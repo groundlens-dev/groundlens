@@ -151,3 +151,74 @@ fn unknown_date_role_is_not_three_independent_amounts() {
     check(SERVICE, "Status: Open. Unspecified date 2023-11-14.", SOURCE, Fail);
     check(SERVICE, "Closed on 2023-11-14.", SOURCE, Fail);
 }
+
+const SCOPED: &str = include_str!("../../../examples/bindings/scoped.yaml");
+const ROW: &str = r#"{"issuer":{"cik":"50863"},"balance_date":"2023-12-30","currency":"USD","current_assets":43269000000,"current_liabilities":28053000000}"#;
+const CLAIM: &str = "At year-end 2023, working capital stood at 15,216,000,000 USD.";
+
+#[test]
+fn check_all_context_before_accepting_arithmetic() {
+    check(SCOPED, CLAIM, ROW, Pass);
+    check(SCOPED, "Working capital at December 30, 2023 was 15216000000 USD.", ROW, Pass);
+    check(SCOPED, &CLAIM.replace("216", "217"), ROW, Fail);
+    for (from, to, path) in [
+        ("50863", "12345", "/issuer/cik"),
+        ("2023-12-30", "2023-12-31", "/balance_date"),
+        ("USD", "EUR", "/currency"),
+        ("currency", "missing", "/currency"),
+        ("\"50863\"", "50863", "/issuer/cik"),
+    ] {
+        let r = request(SCOPED, CLAIM, &ROW.replace(from, to));
+        let result = verify(&r).unwrap().content;
+        assert_eq!(result.outcome.decision, Review);
+        assert!(result.graph.evidence[0].rationale.contains(path));
+    }
+    check(SCOPED, &format!("{CLAIM} Paid."), ROW, Review);
+    check(SCOPED, &CLAIM.replace("stood at", "exceeded"), ROW, Review);
+    check(SCOPED, &CLAIM.replace("USD", "EUR"), ROW, Review);
+}
+#[test]
+fn locale_is_declared_and_grouping_is_strict() {
+    let source = ROW.replace("43269000000", "\"28052998765.5\"");
+    for (fmt, amount) in [("en_us", "-1,234.50"), ("de_de", "-1.234,50"), ("fr_fr", "-1\u{202f}234,50")] {
+        check(&SCOPED.replace("en_us", fmt), &CLAIM.replace("15,216,000,000", amount), &source, Pass);
+    }
+    for bad in [
+        "15,216,00,000",
+        "15.216.000.000",
+        "15,216,000,000.0,0",
+        "15,,216,000,000",
+        "015,216,000,000",
+        "15,216,000,000.",
+        "1e5",
+        "--1",
+        "15,216,000,000 USD",
+    ] {
+        check(SCOPED, &CLAIM.replace("15,216,000,000", bad), ROW, Review);
+    }
+    check(&SCOPED.replace("    answer_format: en_us\n", ""), CLAIM, ROW, Review);
+}
+#[test]
+fn lint_context_and_aliases() {
+    for bad in [
+        SCOPED.replace("/currency", "currency"),
+        SCOPED.replace("/currency", "/current_assets"),
+        SCOPED.replace("USD\"\n    answer_format", "\"\n    answer_format"),
+        SCOPED.replace(
+            "At year-end 2023, working capital stood at {value}",
+            "Working capital at December 30, 2023 was {value}",
+        ),
+        SCOPED.replace("stood at {value}", "stood still"),
+    ] {
+        assert!(!policy_lint(&bad).unwrap().1.is_empty(), "{bad}");
+    }
+}
+
+#[test]
+fn overlapping_aliases_cannot_silently_change_the_value() {
+    let policy = SCOPED.replace(
+        "    context:",
+        "      - \"At year-end 2023, working capital stood at 1{value} USD.\"\n    context:",
+    );
+    check(&policy, CLAIM, ROW, Review);
+}
