@@ -1,0 +1,48 @@
+# Groundlens
+
+> GroundLens is a deterministic verification engine. Check figures, dates and structured fields against source records. Apply your policy and keep signed evidence for AI assurance and governance.
+
+Base URL: https://www.groundlens.dev
+
+Important notes:
+
+- Already running an LLM‑as‑judge? Keep it. With a judge-enabled policy, GroundLens runs the exact checks first. A FAIL stops the call to the judge. Your judge only sees the answers the exact checks could not reject.
+
+## Docs
+
+- [Groundlens Quick Start](https://github.com/groundlens-dev/groundlens/tree/main#quick-start)
+- [Groundlens Playground](https://groundlens.dev/playground/)
+- [Groundlens Run and assesstment](https://groundlens.dev/assessment/)
+
+## Examples
+
+- [Groundlens Example](https://github.com/groundlens-dev/groundlens/tree/main#verify-a-calculation-with-groundlens-710)
+
+## Tests and Benchmarks
+
+- [Groundlens Tests]()
+- [Groundlens Benchmark](https://github.com/groundlens-dev/groundlens/blob/9d3f4f73e6234616979792ffc3d204a444f6589f/BENCHMARKS.md)
+
+## Architecture
+
+- [Groundlens Architecture](https://github.com/groundlens-dev/groundlens/tree/main#architecture) 
+
+## Integrations
+
+- [Lanfuse](https://github.com/groundlens-dev/groundlens/tree/main#langfuse)
+- [Grafana](https://github.com/groundlens-dev/groundlens/tree/main#grafana-and-opentelemetry)
+- [Opentelemetry](https://github.com/groundlens-dev/groundlens/tree/main#grafana-and-opentelemetry)
+- [Cursor](https://cursor.com/en/install-mcp?name=groundlens&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19)
+- [VS Code](https://vscode.dev/redirect/mcp/install?name=groundlens&amp;config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D)
+- [MCP Server](https://github.com/groundlens-dev/groundlens/tree/main#mcp)
+- [Open Claw](https://github.com/groundlens-dev/groundlens/tree/main#openclaw)
+
+
+## Security
+
+- [Groundlens Security](https://github.com/groundlens-dev/groundlens/tree/main#security)
+
+
+## License
+
+- [Groundlens License](https://github.com/groundlens-dev/groundlens/blob/main/LICENSE)
