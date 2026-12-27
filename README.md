@@ -9,13 +9,18 @@
 
 # Deterministic Verification Engine
 
-[![GroundLens website](https://img.shields.io/badge/website-groundlens.dev-533afd)](https://groundlens.dev/)
-[![PyPI](https://img.shields.io/pypi/v/groundlens?color=226592)](https://pypi.org/project/groundlens/)
-[![GroundLens MCP server – quality and maintenance score on Glama](https://glama.ai/mcp/servers/groundlens-dev/groundlens/badges/score.svg)](https://glama.ai/mcp/servers/groundlens-dev/groundlens)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/groundlens-dev/groundlens/badge)](https://scorecard.dev/viewer/?uri=github.com/groundlens-dev/groundlens)
-[![SLSA](https://slsa.dev/images/gh-badge-level3.svg)](https://slsa.dev)
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/groundlens-dev/groundlens/blob/main/LICENSE)
+[![badge](https://shieldcn.dev/badge/groundlens.dev.svg?logo=lu%3AEye&color=533afd&fontSize=14)](https://groundlens.dev/)
+[![badge](https://shieldcn.dev/badge/License-Apache%202.0-abcde3.svg?logo=apache&color=533afd&valueColor=c1cada&labelOpacity=1)](https://github.com/groundlens-dev/groundlens/blob/main/LICENSE)
 
+![GitHub Stars](https://www.shieldcn.dev/github/stars/groundlens-dev/groundlens.svg?variant=secondary&size=sm)
+![GitHub Forks](https://www.shieldcn.dev/github/forks/groundlens-dev/groundlens.svg?variant=secondary&size=sm)
+![Watchers](https://www.shieldcn.dev/github/watchers/groundlens-dev/groundlens.svg?variant=secondary&size=sm)
+![Contributors](https://www.shieldcn.dev/github/contributors/groundlens-dev/groundlens.svg?theme=emerald&size=sm)
+[![Release](https://www.shieldcn.dev/github/release/groundlens-dev/groundlens.svg?size=sm)](https://pypi.org/project/groundlens)
+![CI](https://www.shieldcn.dev/github/ci/groundlens-dev/groundlens.svg?variant=secondary&size=sm)
+![LLM-indexed llms.txt](https://www.shieldcn.dev/badge/LLM--indexed-llms.txt-7C3AED.svg?variant=secondary&size=sm)
+
+[![Awesome LLM Projects](https://awesome-llm.su/badge/groundlens-dev/groundlens.svg)](https://awesome-llm.su/en/projects/groundlens-dev/groundlens)
 <br>
 
 <p align="center">Check figures, calculations, dates and structured fields against sources. No second LLM. </br> Apply your policy and keep signed evidence for AI assurance and governance.</p>
