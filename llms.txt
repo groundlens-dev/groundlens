@@ -1,48 +1,45 @@
-# Groundlens
+# GroundLens
 
-> GroundLens is a deterministic verification engine. Check figures, dates and structured fields against source records. Apply your policy and keep signed evidence for AI assurance and governance.
+> GroundLens is an open-source verification engine for AI agents and retrieval-augmented generation (RAG). It checks claims against supplied sources, applies a policy and returns a signed record with a PASS, REVIEW or FAIL decision.
 
-Base URL: https://www.groundlens.dev
+Install with `python -m pip install groundlens` on Python 3.10+. The Python package runs a Rust engine locally. Deterministic checks need no API key or second model. A custom policy can add an external judge.
 
-Important notes:
+Use the default policy for numeric checks. Use `groundlens_fields_v1` for a JSON record describing one entity. For example, `{"status":"Open"}` supports “Status: Open” but says nothing about payment authorization. Use `groundlens_calculations_v1` for arithmetic with trusted operands and an explicit operation. Check the installed version before using calculations or batch verification (7.1.0+).
 
-- Already running an LLM‑as‑judge? Keep it. With a judge-enabled policy, GroundLens runs the exact checks first. A FAIL stops the call to the judge. Your judge only sees the answers the exact checks could not reject.
+PASS means the policy allowed the answer. It can occur without supporting evidence. Inspect `record.has_support` and `record.evidence` for each material claim. A match does not establish that the source is correct or that the whole answer is grounded.
 
-## Docs
+## Start here
 
-- [Groundlens Quick Start](https://github.com/groundlens-dev/groundlens/tree/main#quick-start)
-- [Groundlens Playground](https://groundlens.dev/playground/)
-- [Groundlens Run and assesstment](https://groundlens.dev/assessment/)
+- [Overview and quick start](https://groundlens.dev/index.md): installation, examples, supported checks and limitations.
+- [Playground](https://groundlens.dev/playground.md): try a single answer in the browser.
+- [Assessment](https://groundlens.dev/assessment.md): compare policies locally on up to 2,000 rows. The browser and Python package may run different versions.
+- [Comparison](https://groundlens.dev/compare.md): choose between source verification, evaluation and observability tools.
+- [PyPI](https://pypi.org/project/groundlens/): published versions, platform support and optional dependencies.
 
-## Examples
+## Implement verification
 
-- [Groundlens Example](https://github.com/groundlens-dev/groundlens/tree/main#verify-a-calculation-with-groundlens-710)
+- [Verify an answer](https://github.com/groundlens-dev/groundlens/blob/main/docs/guides/verify-an-answer.md): pass sources, set scope and inspect the decision.
+- [Calculations](https://github.com/groundlens-dev/groundlens/blob/main/docs/guides/calculations.md): supply operands and verify computed figures.
+- [Policies](https://github.com/groundlens-dev/groundlens/blob/main/docs/guides/writing-policies.md): configure checks, risk classes and review rules.
+- [Optional judge](https://github.com/groundlens-dev/groundlens/blob/main/docs/guides/use-a-judge.md): add model-based checks under a custom policy.
+- [Signed records](https://github.com/groundlens-dev/groundlens/blob/main/docs/guides/sign-and-store.md): configure signing, storage and offline verification.
 
-## Tests and Benchmarks
+## Agent integrations
 
-- [Groundlens Tests]()
-- [Groundlens Benchmark](https://github.com/groundlens-dev/groundlens/blob/9d3f4f73e6234616979792ffc3d204a444f6589f/BENCHMARKS.md)
+- [MCP server](https://github.com/groundlens-dev/groundlens/blob/main/docs/guides/mcp-server.md): connect Claude Code, Codex, Cursor or VS Code over stdio with `uvx --from "groundlens[mcp]" groundlens mcp`. Check the tools advertised by the installed server.
+- [Agent runs](https://github.com/groundlens-dev/groundlens/blob/main/docs/guides/verify-a-run.md): verify a recorded execution trace.
+- [Observability](https://github.com/groundlens-dev/groundlens/blob/main/docs/guides/observability.md): Langfuse, OpenTelemetry and Grafana.
 
-## Architecture
+## Evaluation and audit
 
-- [Groundlens Architecture](https://github.com/groundlens-dev/groundlens/tree/main#architecture) 
+- [Benchmarks](https://github.com/groundlens-dev/groundlens/blob/main/BENCHMARKS.md): distinguish controlled checks from agreement with human annotations on natural-language answers.
+- [Measure and replay](https://github.com/groundlens-dev/groundlens/blob/main/docs/guides/measure-and-replay.md): evaluate policies on your own labelled examples.
+- [Evidence for auditors](https://github.com/groundlens-dev/groundlens/blob/main/docs/guides/evidence-for-auditors.md): interpret the evidence behind decisions.
 
-## Integrations
+## Optional
 
-- [Lanfuse](https://github.com/groundlens-dev/groundlens/tree/main#langfuse)
-- [Grafana](https://github.com/groundlens-dev/groundlens/tree/main#grafana-and-opentelemetry)
-- [Opentelemetry](https://github.com/groundlens-dev/groundlens/tree/main#grafana-and-opentelemetry)
-- [Cursor](https://cursor.com/en/install-mcp?name=groundlens&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19)
-- [VS Code](https://vscode.dev/redirect/mcp/install?name=groundlens&amp;config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D)
-- [MCP Server](https://github.com/groundlens-dev/groundlens/tree/main#mcp)
-- [Open Claw](https://github.com/groundlens-dev/groundlens/tree/main#openclaw)
-
-
-## Security
-
-- [Groundlens Security](https://github.com/groundlens-dev/groundlens/tree/main#security)
-
-
-## License
-
-- [Groundlens License](https://github.com/groundlens-dev/groundlens/blob/main/LICENSE)
+- [Source and examples](https://github.com/groundlens-dev/groundlens): the main branch can be ahead of PyPI.
+- [Architecture](https://github.com/groundlens-dev/groundlens/blob/main/ARCHITECTURE.md)
+- [Python tests](https://github.com/groundlens-dev/groundlens/tree/main/python/tests)
+- [Security policy](https://github.com/groundlens-dev/groundlens/blob/main/SECURITY.md)
+- [Apache License 2.0](https://github.com/groundlens-dev/groundlens/blob/main/LICENSE)
