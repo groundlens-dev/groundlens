@@ -84,9 +84,10 @@
 
 <br><br>
 
-<a href="https://cursor.com/en/install-mcp?name=groundlens&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-cursor.svg" width="184" height="36" alt="Add GroundLens to Cursor"></a>&nbsp;
-<a href="https://vscode.dev/redirect/mcp/install?name=groundlens&amp;config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-vscode.svg" width="184" height="36" alt="Install GroundLens in VS Code"></a>&nbsp;
-<a href="#mcp"><img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/install-claude-code.svg" width="184" height="36" alt="GroundLens setup instructions for Claude Code"></a>
+[![badge](https://shieldcn.dev/badge/Add%20to-Cursor-533afd.svg?size=sm&logo=cursor)](https://cursor.com/en/install-mcp?name=groundlens&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19) &nbsp;&nbsp; 
+[![badge](https://shieldcn.dev/badge/Add%20to-VS%20Code-533afd.svg?size=sm&logo=ri%3ATbBrandVscode)](https://vscode.dev/redirect/mcp/install?name=groundlens&amp;config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D) &nbsp;&nbsp; 
+[![badge](https://shieldcn.dev/badge/Setup-Claude%20Code-533afd.svg?size=sm&logo=claude)](#mcp)
+
 
 </div>
 
