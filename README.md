@@ -23,7 +23,7 @@
 [![Awesome LLM Projects](https://awesome-llm.su/badge/groundlens-dev/groundlens.svg)](https://awesome-llm.su/en/projects/groundlens-dev/groundlens)
 <br>
 
-<p align="center">Check figures, calculations, dates and structured fields against sources. No second LLM. </br> Apply your policy and keep signed evidence for AI assurance and governance.</p>
+<p align="center">Check figures, calculations, dates and structured fields against sources. No second LLM. Apply your policy and keep signed evidence for AI assurance and governance.</p>
 
 
 <br>
