@@ -9,16 +9,14 @@
 
 # Deterministic Verification Engine
 
-[![badge](https://shieldcn.dev/badge/groundlens.dev.svg?logo=lu%3AEye&color=533afd&fontSize=14)](https://groundlens.dev/)
-[![badge](https://shieldcn.dev/badge/License-Apache%202.0-abcde3.svg?logo=apache&color=533afd&valueColor=c1cada&labelOpacity=1)](https://github.com/groundlens-dev/groundlens/blob/main/LICENSE)
+[![badge](https://shieldcn.dev/badge/groundlens.dev.svg?logo=lu%3AEye&color=533afd&fontSize=14&size=sm)](https://groundlens.dev/)
+[![badge](https://shieldcn.dev/badge/License-Apache%202.0-abcde3.svg?logo=apache&color=533afd&valueColor=c1cada&labelOpacity=1&size=sm)](https://github.com/groundlens-dev/groundlens/blob/main/LICENSE)
 
 ![GitHub Stars](https://www.shieldcn.dev/github/stars/groundlens-dev/groundlens.svg?variant=secondary&size=sm)
 ![GitHub Forks](https://www.shieldcn.dev/github/forks/groundlens-dev/groundlens.svg?variant=secondary&size=sm)
 ![Watchers](https://www.shieldcn.dev/github/watchers/groundlens-dev/groundlens.svg?variant=secondary&size=sm)
-![Contributors](https://www.shieldcn.dev/github/contributors/groundlens-dev/groundlens.svg?theme=emerald&size=sm)
-[![Release](https://www.shieldcn.dev/github/release/groundlens-dev/groundlens.svg?size=sm)](https://pypi.org/project/groundlens)
 ![CI](https://www.shieldcn.dev/github/ci/groundlens-dev/groundlens.svg?variant=secondary&size=sm)
-![LLM-indexed llms.txt](https://www.shieldcn.dev/badge/LLM--indexed-llms.txt-7C3AED.svg?variant=secondary&size=sm)
+[![Release](https://www.shieldcn.dev/github/release/groundlens-dev/groundlens.svg?size=sm)](https://pypi.org/project/groundlens)
 
 [![Awesome LLM Projects](https://awesome-llm.su/badge/groundlens-dev/groundlens.svg)](https://awesome-llm.su/en/projects/groundlens-dev/groundlens)
 <br>
@@ -68,21 +66,9 @@
 
 </p>
 
-<a href="#langfuse"><picture>
-  <source srcset="https://github.com/langfuse/langfuse/blob/8c2cdc7bff426524d636f3081d38ab3bcb3bf10a/web/public/langfuse-by-clickhouse-white.svg">
-  <img src="https://github.com/langfuse/langfuse/blob/8c2cdc7bff426524d636f3081d38ab3bcb3bf10a/web/public/langfuse-by-clickhouse-white.svg" height="32" alt="Langfuse">
-</picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="#grafana-and-opentelemetry"><img src="https://raw.githubusercontent.com/grafana/grafana/main/public/img/grafana_icon.svg" height="30" alt="Grafana"></a>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="#mcp"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/logo/dark.svg">
-  <img src="https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/logo/light.svg" height="26" alt="Model Context Protocol">
-</picture></a>&nbsp;&nbsp;&nbsp;&nbsp;
-<a href="#openclaw"><picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/openclaw-dark.png">
-  <img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/openclaw-light.png" height="30" alt="OpenClaw">
-</picture></a>
-
-<br><br>
+[![Langfuse](https://shieldcn.dev/badge/Work%20with-Langfuse-533afd.svg?size=sm&logo=data%3Aimage%2Fsvg%2Bxml%2C%3Csvg+xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27+fill%3D%27currentColor%27+fill-rule%3D%27evenodd%27+style%3D%27flex%3Anone%3Bline-height%3A1%27+viewBox%3D%270+0+24+24%27%3E%3Ctitle%3ELangfuse%3C%2Ftitle%3E%3Cpath+d%3D%27M6.7+13.2q2.8+0+4+.6l1.3.8.4.3q1.5+1.3+3.5+1l.6-.1a6+6+0+0+1+2.5.2h.3l1.4.7.3.2-.2.1a6+6+0+0+1-4+2+6+6+0+0+1-4-1h.1l-.3-.3-.4-.3-.2-.1-.3-.2q-1.8-.9-3.1-1.2l-.8-.2h-.2l-.8-.3-.2-.2-.3-.1-.6-.6-.1-.2-.1-.2-.2-.7v-.1h1.4m-5.5+1.3.3+1v.2l.7+1.2-1.5+1v-3.1zm21.1-4v.4h.1v2.4l-.1.4a10+10+0+0+0-3-1v-.2l.1-.7v-.5l2.5-.7zM12.1+6q1.8-1.5+4.6-1.4a6+6+0+0+1+2.7.9l.2.1+1+1+.2.2h-.2l-.2.2-.7.3-.5.2a6+6+0+0+1-2.7.2q-1.5-.4-2.9.4l-1.1.8-.3.3-.2.2-.4.4-1+.7q-1.2.6-4+.4h-1v-.3l.6-.7q.3-.5.8-.7l.2-.1.1-.1h.1l.3-.1L9.2+8A14+14+0+0+0+12+6zM.7+6.3l.3.3.8.6.4.2-.2.2-.4.9-.1.3-.2.5v.2L.6+9z%27%2F%3E%3Cpath+d%3D%27M7.6+5a6+6+0+0+1+3.2+1h.3l-.2.3-2.7+1.6V8l-.4.1-.3.2-.7.3A4+4+0+0+0+4.5+12v1q0+.5.3+1.4l.1.2.3.3.6.7.3.1+1.4.7.8.1+3.4+1.3.1.2h-.1c-.7.6-2.3+1.6-4.5+1.4a6+6+0+0+1-2.6-.9A6+6+0+0+1+3+17l-.1-.2A8+8+0+0+1+1.8+14l-.1-.4a9+9+0+0+1+0-2.9v-.6l.2-.4v-.3l1-1.8.2-.4q1.5-1.9+4-2.1zm7.9+8h2.2l.5.1h.7l3+1.1.5.2.7.5.3.2v2.6l-.2-.1-1.5-1-.2-.1-.1-.1a7+7+0+0+0-2.3-1.1H19a7+7+0+0+0-2.4-.2h-.2l-.2.1h-.3c-1.3.3-2.4-.3-3-.8l-.3-.2.2-.2.8-.5q.8-.3+2-.4m7.8-7v3.1l-1.8+1-.7.1-1.6.4H19l-.9.1h-.3q-2.7.1-4.1-.4l-.2-.1-.8-.4-.1-.1.3-.4.2-.1.5-.5q1.4-.8+2.8-.5h.3a7+7+0+0+0+2.5-.2h.3L20+8l.5-.2.6-.4h.1z%27%2F%3E%3C%2Fsvg%3E)](#langfuse) &nbsp;&nbsp; 
+[![Grafana](https://shieldcn.dev/badge/Work%20with-Grafana-533afd.svg?size=sm&logo=grafana)](#grafana-and-opentelemetry) &nbsp;&nbsp; 
+[![Openclaw](https://shieldcn.dev/badge/Work%20with-Openclaw-533afd.svg?size=sm&logo=data%3Aimage%2Fsvg%2Bxml%2C%3Csvg+xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27+style%3D%27flex%3Anone%3Bline-height%3A1%27+viewBox%3D%270+0+24+24%27%3E%3Ctitle%3EOpenClaw%3C%2Ftitle%3E%3Cpath+fill%3D%27url%28%2523lobe-icons-open-claw-0-_R_0_%29%27+d%3D%27M12+2.6c-6.3+0-9.5+5.2-9.5+9.5s3.2+8.4+6.3+9.5v2H11v-2s1.1.4+2.2+0v2h2v-2c3.2-1.1+6.4-5.3+6.4-9.5S18.3+2.6+12+2.6%27%2F%3E%3Cpath+fill%3D%27url%28%2523lobe-icons-open-claw-1-_R_0_%29%27+d%3D%27M3.6+10C.4+8.9-.7+11+.4+13s3.2+1+4.2-1q.7-2.2-1-2.1%27%2F%3E%3Cpath+fill%3D%27url%28%2523lobe-icons-open-claw-2-_R_0_%29%27+d%3D%27M20.4+10c3.2-1.1+4.3+1+3.2+3.1s-3.2+1-4.2-1c-.6-1.5+0-2.1+1-2.1%27%2F%3E%3Cpath+fill%3D%27%2523ff4d4d%27+d%3D%27M5.5+1.9q.7-.5+1.6+0+.8.4+2+1.5a.3.3+0+0+1-.5.4L7+2.5q-.7-.3-1+0a.3.3+0+0+1-.4-.6m11.4+0q.9-.4+1.6+0a.3.3+0+0+1-.3.5h-1l-1.8+1.4a.3.3+0+1+1-.5-.4q1.1-1+2-1.5%27%2F%3E%3Cpath+fill%3D%27%2523050810%27+d%3D%27M8.8+9.1a1.3+1.3+0+1+0+0-2.5+1.3+1.3+0+0+0+0+2.5m6.4+0a1.3+1.3+0+1+0+0-2.5+1.3+1.3+0+0+0+0+2.5%27%2F%3E%3Cpath+fill%3D%27%252300e5cc%27+d%3D%27M9+8.2A.5.5+0+1+0+9+7a.5.5+0+0+0+0+1m6.4+0a.5.5+0+1+0+0-1+.5.5+0+0+0+0+1%27%2F%3E%3C%2Fsvg%3E&logoColor=c9d3e3)](#openclaw)
 
 [![badge](https://shieldcn.dev/badge/Add%20to-Cursor-533afd.svg?size=sm&logo=cursor)](https://cursor.com/en/install-mcp?name=groundlens&amp;config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLWZyb20iLCJncm91bmRsZW5zW21jcF0iLCJncm91bmRsZW5zIiwibWNwIl19) &nbsp;&nbsp; 
 [![badge](https://shieldcn.dev/badge/Add%20to-VS%20Code-533afd.svg?size=sm&logo=ri%3ATbBrandVscode)](https://vscode.dev/redirect/mcp/install?name=groundlens&amp;config=%7B%22command%22%3A%22uvx%22%2C%22args%22%3A%5B%22--from%22%2C%22groundlens%5Bmcp%5D%22%2C%22groundlens%22%2C%22mcp%22%5D%7D) &nbsp;&nbsp; 
@@ -135,9 +121,7 @@ claims requiring interpretation to a reviewer or a separate judge.
 <div align="center">
 
 <br><br>
-<a href="#langfuse"><picture>
-  <source srcset="https://github.com/langfuse/langfuse/blob/8c2cdc7bff426524d636f3081d38ab3bcb3bf10a/web/public/langfuse-by-clickhouse-white.svg">
-  <img src="https://github.com/langfuse/langfuse/blob/8c2cdc7bff426524d636f3081d38ab3bcb3bf10a/web/public/langfuse-by-clickhouse-white.svg" height="32" alt="Langfuse">
+Using GroundLens in Langfuse
   
 <img src="https://raw.githubusercontent.com/groundlens-dev/groundlens/main/docs/assets/langfuse.gif" alt="Langfuse: the GroundLens checks of a credit assistant filtered by level, a FAIL opened with its reasons, its score and the duration of each verifier." width="100%">
 
@@ -145,7 +129,7 @@ claims requiring interpretation to a reviewer or a separate judge.
 
 <br>
 
-## Bench
+## Tests
 
 ### Controlled checks on structured data
 
