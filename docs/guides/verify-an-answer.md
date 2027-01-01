@@ -3,6 +3,20 @@
 Check an answer against its sources and keep a signed record. Supported
 number formats, language patterns and field names vary by verifier.
 
+## Choose the entry point
+
+| Entry point | Source argument | Where the record goes |
+|---|---|---|
+| `verify()` | `evidence` | Returns a signed record. Set `log` to append it to JSON Lines. |
+| `Verifier.check()` | `passages` | Writes to the configured sink before returning. |
+| `verify_batch()` | `sources` on each item | Returns a list of independent signed records. |
+
+Both single-answer calls accept `metadata` for trace IDs and other string
+pairs. Use `scope` for facts that must match the source provenance.
+On a reusable verifier, set `rules`, `units` and `derive` at construction.
+The two numeric relaxations `declared_precision` and `percent_as_fraction`
+are available on `verify()` only. See the [parameter tables](../reference/python-api.md#parameter-tables).
+
 ## The shape of a call
 
 ```{code-block} python

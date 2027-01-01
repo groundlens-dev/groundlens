@@ -11,6 +11,8 @@ Check `groundlens.__version__` in your own environment. The two functions
 
 ## Verifying
 
+For a compact comparison see [Parameter tables](#parameter-tables).
+
 Use `verify` to return a signed record for one answer or `Verifier.check`
 to require storage through a configured sink. For
 [batch verification](../getting-started/quickstart.md#check-several-answers-in-python)
@@ -28,6 +30,13 @@ Unlike the MCP response, the Python result is a list of independent
 .. autofunction:: groundlens.verify_batch
 .. autofunction:: groundlens.validate_policy
 .. autofunction:: groundlens.verify_run
+```
+
+## Parameter tables
+
+```{include} ../../README.md
+:start-after: <!-- python-parameters:start -->
+:end-before: <!-- python-parameters:end -->
 ```
 
 ## Records

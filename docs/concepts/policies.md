@@ -10,6 +10,16 @@ Every key is checked. A key the schema does not know is an error, not a
 silent no-op, so a typo such as `rouding:` cannot switch a rule off without
 anyone noticing.
 
+## Answer policy reference
+
+```{include} ../../README.md
+:start-after: <!-- policy:start -->
+:end-before: <!-- policy:end -->
+```
+
+For examples see [binding source fields and derived statements](../guides/calculations.md#bind-fields-and-derived-statements)
+and [calculation rounding](../guides/calculations.md#set-a-rounding-contract).
+
 ## Anatomy of a policy
 
 ```{code-block} yaml

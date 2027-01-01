@@ -440,23 +440,106 @@ The engine is Rust, shipped as a Python wheel (abi3, Python 3.10+), with a stand
 
 ## Parameters
 
-| Parameter of `Verifier` | Options |
-|---|---|
-| `policy` | `groundlens_default_v1` (default), `groundlens_fields_v1`, `groundlens_calculations_v1`, `eu_ai_act_high_risk_v1`, or your own YAML |
-| `signer` | `local_key` (development), `aws_kms`, `azure_key_vault`, `pkcs11` |
-| `sink` | `jsonl`, `s3_object_lock`, `azure_blob`, `postgres` |
-| `judge` | `openai_compatible` (OpenAI, vLLM, Ollama…), `azure_openai`, `bedrock`; optional |
-| `observers` | `integrations.langfuse`, `integrations.otel`, or your own |
-| `locale`, `rounding` | how numbers are read and compared |
+Use `Verifier.check()` for a stored decision or `verify()` for a standalone signed record.
+See the [Python API](https://groundlens.readthedocs.io/en/latest/reference/python-api.html) for the full signatures.
 
-| Parameter of `check` | |
-|---|---|
-| `answer`, `passages` | required; passages as strings or `(id, text, provenance)` |
-| `question` | enables the intent check: the answer gives the kind and unit asked for |
-| `scope` | what the request is about (`{"entity": "ACME"}`): a figure from another entity fails |
-| `risk_class` | a category your policy can require a person to review |
+<!-- python-parameters:start -->
+`EvidenceArg` accepts a string or a sequence of strings, `(id, text)` pairs,
+`(id, text, provenance)` triples, `Evidence` objects or mappings with `id`
+and `text`. Supply provenance as a mapping of strings when checking scope.
 
-<br>
+<!-- verifier:start -->
+### `Verifier()`
+
+Only `policy` can be positional. Configure the verifier once per application.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `policy` | `Policy or str or Path or None` | `None` | A Policy object, built-in ID, YAML text or path. None selects `groundlens_default_v1`. |
+| `signer` | `Signer or LocalKey or None` | `None` | Local key, AWS KMS, Azure Key Vault or PKCS#11. None creates a fresh key per record. |
+| `sink` | `Sink or None` | `None` | Required for `check()`. Choose JSONL, S3 Object Lock, Azure Blob or Postgres. |
+| `judge` | `Judge or None` | `None` | Optional OpenAI-compatible, Azure OpenAI or Bedrock judge, subject to policy. |
+| `locale` | `str` | `'und'` | Number format, e.g. `en` or `es`. A policy setting takes precedence. |
+| `rounding` | `str` | `'within_last_digit'` | Compare recomputed figures using `within_last_digit`, `half_up` or `half_even`. Policy wins. |
+| `units` | `bool` | `True` | Compare quantities including scale, currency, percent and physical units. |
+| `derive` | `bool` | `True` | Recompute figures from supported operands in the answer. |
+| `rules` | `Sequence[str or Path or Mapping]` | `()` | Symbolic rule sets supplied as YAML or JSON file paths or mappings. |
+| `observers` | `Sequence[Observer]` | `()` | Report stored checks to Langfuse, OpenTelemetry or custom observers. |
+<!-- verifier:end -->
+
+<!-- check:start -->
+### `Verifier.check()`
+
+All arguments are keyword-only. The verifier must have a sink. Use `seal()` for separate storage.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `answer` | `str` | `required` | The answer to verify. |
+| `passages` | `EvidenceArg` | `required` | Sources in any of the EvidenceArg formats above. |
+| `question` | `str or None` | `None` | Original question for the intent check. Never used as evidence. |
+| `scope` | `Mapping[str, str] or None` | `None` | Match source provenance against request keys such as entity or year. |
+| `risk_class` | `str or None` | `None` | Policy category that can require human review. |
+| `metadata` | `Mapping[str, str] or None` | `None` | String pairs such as trace IDs, hashed into the record. |
+<!-- check:end -->
+
+<!-- verify:start -->
+### `verify()`
+
+Only `answer` and `evidence` can be positional. Each call returns a signed record.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `answer` | `str` | `required` | The answer to verify. |
+| `evidence` | `EvidenceArg` | `required` | Sources in any of the EvidenceArg formats above. |
+| `policy` | `Policy or str or Path or None` | `None` | A Policy object, built-in ID, YAML text or path. None selects `groundlens_default_v1`. |
+| `question` | `str or None` | `None` | Original question for the intent check. Never used as evidence. |
+| `locale` | `str` | `'und'` | Number format, e.g. `en` or `es`. A policy setting takes precedence. |
+| `rules` | `Sequence[str or Path or Mapping]` | `()` | Symbolic rule sets supplied as YAML or JSON file paths or mappings. |
+| `signing_key` | `str or None` | `None` | Hex-encoded 32-byte Ed25519 seed. Omit for an ephemeral key. |
+| `previous` | `Record or str or None` | `None` | Previous record or record hash. Overrides automatic log chaining. |
+| `log` | `str or Path or None` | `None` | Append to a JSON Lines file and use its last record when `previous` is omitted. |
+| `units` | `bool` | `True` | Compare quantities including scale, currency, percent and physical units. |
+| `declared_precision` | `bool` | `False` | Allow numeric matches at the declared precision. |
+| `percent_as_fraction` | `bool` | `False` | Allow a percentage to match its equivalent fraction. |
+| `derive` | `bool` | `True` | Recompute figures from supported operands in the answer. |
+| `rounding` | `str` | `'within_last_digit'` | Compare recomputed figures using `within_last_digit`, `half_up` or `half_even`. Policy wins. |
+| `metadata` | `Mapping[str, str] or None` | `None` | String pairs such as trace IDs, hashed into the record. |
+| `scope` | `Mapping[str, str] or None` | `None` | Match source provenance against request keys such as entity or year. |
+| `risk_class` | `str or None` | `None` | Policy category that can require human review. |
+<!-- verify:end -->
+
+<!-- python-parameters:end -->
+
+<!-- policy:start -->
+### Policy YAML
+
+These are top-level answer-policy keys before inheritance. With `extends`, maps merge by key and lists replace inherited lists. Always supply your own `id` and `version`.
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `id` | `string` | `required` | Unique name recorded with the decision. |
+| `version` | `string` | `required` | Version of your own policy. |
+| `extends` | `string` | `unset` | Name of a shipped baseline. |
+| `description` | `string` | `''` | Explain what the policy checks. |
+| `pass_means` | `string` | `unset` | State what a PASS permits in your application. |
+| `locale` | `string` | `unset` | Override the request’s number format. |
+| `rounding` | `string` | `unset` | Override the numeric verifier’s rounding rule. |
+| `field_map` | `mapping` | `{}` | Bind named fields to JSON source values. |
+| `derived` | `list` | `[]` | Define formulas, operands and per-rule rounding. |
+| `calculation_rounding` | `mapping` | `unset` | Set decimal places and rounding mode for the calculation verifier. |
+| `scope` | `mapping` | `unset` | Require provenance keys and specify the missing-scope decision. |
+| `risk_classes` | `mapping` | `unset` | Define routine and mandatory-review categories. |
+| `verifiers` | `mapping` | `empty lists` | Select required, recommended, optional, fallback and forbidden checks. |
+| `determinism` | `mapping` | `minimum_to_decide: reproducible` | Set the minimum determinism for deciding evidence. |
+| `decision` | `mapping` | `DecisionRules defaults` | Route contradictions, unsupported claims, unresolved claims and conflicts. |
+| `judge` | `mapping` | `unset` | Set judge requirements and escalation rules. |
+| `regulatory_mapping` | `list` | `[]` | Associate decisions with controls, frameworks and articles. |
+
+With no `decision` block or baseline, contradictions from `groundlens.numeric`
+and `groundlens.rules.*` can fail. Unresolved claims and conflicts go to
+review, with word claims tolerated. A shipped policy can change those defaults.
+Use `groundlens policy show my_policy.yaml --resolved` to inspect the effective settings.
+<!-- policy:end -->
 
 ## Policy
 
@@ -503,19 +586,7 @@ record = verifier.check(
 print(record.decision)  # REVIEW
 ```
 
-| Key | What it sets |
-|---|---|
-| `extends` | a shipped policy to start from. Maps merge key by key, lists replace. Your policy must set its own `id` and `version`. |
-| `pass_means` | what PASS allows in your application, in one sentence. A verifier's PASS is not a decision to publish; this says which one it is. |
-| `locale`, `rounding` | how figures are read and compared: `half_up`, `half_even` or `within_last_digit`. Written here, they win over the request. |
-| `scope` | the keys every request must carry, and what a missing one gets. |
-| `risk_classes` | classes that always go to review. A class the policy does not list is an error, so a typo cannot route around review. |
-| `verifiers` | which checks are `required`, `recommended`, `optional`, `fallback` or `forbidden`. |
-| `decision` | which verifiers can fail an answer, which send it to review, and what unresolved or conflicting claims get. |
-| `judge` | whether a judge is required and what its labels may do. See [LLM-as-a-judge](#llm-as-a-judge). |
-| `regulatory_mapping` | which control and article each decision evidences, in your own control ids. |
-
-Unknown keys are errors, not ignored: a misspelt rule never silently does nothing.
+See [Policy YAML](#policy-yaml) for all top-level keys. Unknown keys are errors, not ignored: a misspelt rule never silently does nothing.
 
 ### Failure is not a PASS
 

@@ -4,6 +4,12 @@ A policy is where your organisation's judgement lives. This guide builds one
 from the default, then tightens it. The full schema is in
 [Policies](../concepts/policies.md).
 
+See [all answer-policy keys and defaults](../concepts/policies.md#answer-policy-reference).
+Use `field_map` to bind a source schema, `derived` to specify a formula,
+and `calculation_rounding` for the calculation verifier. Derived formulas
+use their own rounding settings. The numeric verifier uses `rounding`.
+See [calculation examples](calculations.md).
+
 ## Validate before use
 
 ```python
