@@ -6,4 +6,5 @@ furo>=2024.8
 myst-parser>=3
 sphinx-copybutton>=0.5
 sphinx-autodoc-typehints>=2
-linkify-it-py>=2
+# markdown-it-py 4.4 calls LinkifyIt.pretest(), removed in linkify-it-py 3.
+linkify-it-py>=2,<3
